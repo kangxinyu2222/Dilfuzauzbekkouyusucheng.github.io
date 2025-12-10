@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>乌兹别克语口语速成</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 React 和 ReactDOM -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <!-- 引入 Babel 用于解析 JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <style>
+        /* 自定义滚动条样式 */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+            height: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent; 
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; 
+        }
+        /* 底部安全区适配 */
+        .pb-safe {
+            padding-bottom: env(safe-area-inset-bottom, 12px);
+        }
+        /* 隐藏移动端点击高亮 */
+        * {
+            -webkit-tap-highlight-color: transparent;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 h-[100dvh] overflow-hidden">
+    <div id="root" class="h-full"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        // --- 图标组件 (替换 lucide-react 以减少依赖) ---
+        const IconBase = ({ children, className, ...props }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} {...props}>{children}</svg>
+        );
+        const BookOpen = (props) => <IconBase {...props}><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></IconBase>;
+        const Volume2 = (props) => <IconBase {...props}><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></IconBase>;
+        const ChevronRight = (props) => <IconBase {...props}><path d="m9 18 6-6-6-6"/></IconBase>;
+        const ChevronLeft = (props) => <IconBase {...props}><path d="m15 18-6-6 6-6"/></IconBase>;
+        const Eye = (props) => <IconBase {...props}><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></IconBase>;
+        const EyeOff = (props) => <IconBase {...props}><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7c.44 0 .87-.03 1.28-.09"/><line x1="2" x2="22" y1="2" y2="22"/></IconBase>;
+        const Play = (props) => <IconBase {...props}><polygon points="5 3 19 12 5 21 5 3"/></IconBase>;
+        const Search = (props) => <IconBase {...props}><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></IconBase>;
+        const Loader2 = (props) => <IconBase {...props}><path d="M21 12a9 9 0 1 1-6.219-8.56"/></IconBase>;
+        const Settings = (props) => <IconBase {...props}><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.47a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></IconBase>;
+        
+        // 微信图标组件
+        const WeChat = (props) => (
+            <svg viewBox="0 0 24 24" fill="currentColor" {...props}>
+                <path d="M8.5,14.5c3.6,0,6.5-2.5,6.5-5.5s-2.9-5.5-6.5-5.5S2,6,2,9c0,1.7,1,3.2,2.5,4.2c-0.1,0.5-0.4,1.4-0.4,1.5 c0,0,0,0.1,0.1,0.1c0.1,0,0.1,0,0.2,0c0.6-0.2,2.2-0.8,3-1.3C7.7,14.3,8.1,14.5,8.5,14.5z" />
+                <path d="M15.5,10.5c-0.4,0-0.7,0-1.1,0.1c0.2,0.4,0.3,0.9,0.3,1.4c0,3.6-3.2,6.5-7.1,6.5c-0.5,0-1-0.1-1.4-0.1 c0.8,1.8,2.8,3.1,5.2,3.1c0.5,0,0.9-0.1,1.4-0.2c0.8,0.5,2.4,1.1,3,1.3c0.1,0,0.1,0,0.2,0c0.1,0,0.1-0.1,0.1-0.1c-0.1-0.2-0.3-1-0.4-1.5 c1.5-1,2.5-2.5,2.5-4.2C18.1,13.2,16.9,11.5,15.5,10.5z" />
+            </svg>
+        );
+
+        // ----------------------------------------------------------------------
+        // 工具函数：PCM转WAV
+        // ----------------------------------------------------------------------
+        const pcmToWav = (pcmData, sampleRate = 24000) => {
+            const header = new ArrayBuffer(44);
+            const view = new DataView(header);
+            const dataSize = pcmData.length * 2;
+
+            const writeString = (view, offset, string) => {
+                for (let i = 0; i < string.length; i++) {
+                    view.setUint8(offset + i, string.charCodeAt(i));
+                }
+            };
+
+            writeString(view, 0, 'RIFF');
+            view.setUint32(4, 36 + dataSize, true);
+            writeString(view, 8, 'WAVE');
+            writeString(view, 12, 'fmt ');
+            view.setUint32(16, 16, true);
+            view.setUint16(20, 1, true);
+            view.setUint16(22, 1, true);
+            view.setUint32(24, sampleRate, true);
+            view.setUint32(28, sampleRate * 2, true);
+            view.setUint16(32, 2, true);
+            view.setUint16(34, 16, true);
+            writeString(view, 36, 'data');
+            view.setUint32(40, dataSize, true);
+
+            const wavFile = new Uint8Array(header.byteLength + dataSize);
+            wavFile.set(new Uint8Array(header), 0);
+            const pcmBytes = new Uint8Array(pcmData.buffer);
+            wavFile.set(pcmBytes, 44);
+
+            return new Blob([wavFile], { type: 'audio/wav' });
+        };
+
+        const base64ToArrayBuffer = (base64) => {
+            const binaryString = window.atob(base64);
+            const len = binaryString.length;
+            const bytes = new Uint8Array(len);
+            for (let i = 0; i < len; i++) {
+                bytes[i] = binaryString.charCodeAt(i);
+            }
+            return new Int16Array(bytes.buffer);
+        };
+
+        // ----------------------------------------------------------------------
+        // 数据源 (完整数据)
+        // ----------------------------------------------------------------------
+        const LESSON_DATA = [
+            { id: 1, title: "第一篇：问候与告别 (Salomlashish)", icon: "👋", sentences: [ { uz: "Assalomu alaykum! Yaxshimisiz?", cn: "您好!您好吗?" }, { uz: "Salom! Qalaysan?", cn: "你好!你好吗?" }, { uz: "Men yaxshiman.", cn: "我很好。" }, { uz: "Yaxshi, raxmat.", cn: "好,谢谢。" }, { uz: "Xayrli tong.", cn: "早晨好!" }, { uz: "Xayrli kech.", cn: "晚上好!" }, { uz: "Raxmat sizga.", cn: "谢谢您。" }, { uz: "Xush kelibsiz!", cn: "欢迎您来!" }, { uz: "Sizning ismingiz nima?", cn: "您叫什么名字?" }, { uz: "Mening ismim...", cn: "我叫..." }, { uz: "Xayr!", cn: "再见!" }, { uz: "Xayrli tun!", cn: "晚安!" }, { uz: "Shirin tushlar ko'ring.", cn: "祝您做个好梦!" }, { uz: "Kechasi yaxshi dam oldingizmi?", cn: "您昨晚睡得好吗?" }, { uz: "Sog'liklaringiz yaxshimi?", cn: "您身体好吗?" }, { uz: "Mening sog'likim yaxshi emas.", cn: "我身体不太好。" }, { uz: "Yaqin vaqtda bandmisiz?", cn: "您最近忙吗?" }, { uz: "Men unchalik band emasman.", cn: "我不是太忙。" }, { uz: "Men juda bandman.", cn: "我很忙。" }, { uz: "Siz qayerliksiz?", cn: "您是哪里人?" }, { uz: "Men pekinlikman.", cn: "我是北京人。" }, { uz: "Necha yoshga kirdingiz?", cn: "您多大岁数了?" }, { uz: "Bu yil o'n sakkiz yoshga kirdim.", cn: "我今年十八岁了。" }, { uz: "U hali juda ham yosh.", cn: "他还很年轻。" }, { uz: "Men qarib qoldim.", cn: "我已经老了。" }, { uz: "Uzoq umr ko'ring.", cn: "祝您长寿。" }, { uz: "Siz bilan tanishganimdan xursandman.", cn: "认识您很高兴。" }, { uz: "Yaxshi boringlar!", cn: "慢走!" }, { uz: "Ertagacha!", cn: "明天见。" }, { uz: "Sog bo'ling!", cn: "再见。(祝您平安!)" } ] },
+            { id: 2, title: "第二篇：介绍家人 (Oila)", icon: "👨‍👩‍👧‍👦", sentences: [ { uz: "Oilangizda nechta kishi bor?", cn: "您家有几口人?" }, { uz: "Oilamda besh kishi bor.", cn: "我家有五口人。" }, { uz: "Oilamda otam, onam va men (bor)miz.", cn: "家里有爸爸、妈妈和我。" }, { uz: "Aka-uka, opa-singillaringiz bormi?", cn: "您有兄弟姐妹吗?" }, { uz: "Aka-uka, opa-singillaringiz nechta?", cn: "你家兄弟姐妹有几个?" }, { uz: "Mening bitta akam (ukam) bor.", cn: "我有一个哥哥(弟弟)。" }, { uz: "Mening bitta opam (singlim) bor.", cn: "我有一个姐姐(妹妹)。" }, { uz: "Men yolg'iz farzandman.", cn: "我是独生子。" }, { uz: "Oilangizda yana boshqalar bormi?", cn: "您家里还有其他人吗?" }, { uz: "Yana bobom, buvim bor.", cn: "还有爷爷、奶奶。" }, { uz: "Bu mening uyim, kiring.", cn: "这是我家,请进。" }, { uz: "Ota-onangizning kasbi nima?", cn: "您的父母做什么工作?" }, { uz: "Otam harbiy, onam hamshira.", cn: "我的父亲是军人,母亲是护士。" }, { uz: "Uning otasi olim.", cn: "他爸爸是科学家。" }, { uz: "Uning onasi san'atshunos.", cn: "他妈妈是艺术家。" }, { uz: "Ular hozir nafaqadalar.", cn: "他们都退休了。" }, { uz: "Siz nima ish qilasiz?", cn: "您做什么工作?" }, { uz: "Men talabaman.", cn: "我是大学生。" }, { uz: "Siz oila qurganmisiz?", cn: "您结婚了吗?" }, { uz: "Men bo'ydoqman.", cn: "我是单身。" }, { uz: "Men oila qurganman.", cn: "我结婚了。" }, { uz: "Mening ikkita farzandim bor.", cn: "我有两个孩子。" }, { uz: "Mening akam oshpaz.", cn: "我的哥哥是厨师。" }, { uz: "Sizning turmush o'rtog'ingiz o'qituvchimi?", cn: "你的丈夫是老师吗?" }, { uz: "Mening qo'shnim bozorda meva sotadi.", cn: "我的邻居在市场卖水果。" }, { uz: "Mening onam uy bekasi, ishlamaydilar.", cn: "我的母亲是家庭主妇,不工作。" }, { uz: "Otangiz sizning ishingizni yoqtiradilarmi?", cn: "你爸爸喜欢你的工作吗?" }, { uz: "O'qituvchilik eng yaxshi kasblardan biri.", cn: "教师是一个非常好的职业。" }, { uz: "O'qishni tamomlagach, men tarjimon bo'lishni istayman.", cn: "毕业以后,我想做翻译。" }, { uz: "Men o'z kasbimni sevaman.", cn: "我非常热爱自己的职业。" } ] },
+            { id: 3, title: "第三篇：就餐 (Yemoq-ichmoq)", icon: "🍲", sentences: [ { uz: "Ovqatlandingizmi?", cn: "您吃饭了吗?" }, { uz: "Yo'q, ovqatlanmadim.", cn: "没有,还没吃。" }, { uz: "Ha, ovqatlandim.", cn: "是的,我吃过了。" }, { uz: "Nonushta qildingizmi?", cn: "您吃过早餐了吗?" }, { uz: "U nonushtaga nima yedi?", cn: "他早餐吃的是什么?" }, { uz: "Akam non yedi.", cn: "我哥哥吃的是馕。" }, { uz: "Singlim sut ichdi.", cn: "我妹妹喝的是牛奶。" }, { uz: "Nonushtaga otam odatda qahva ichadilar.", cn: "爸爸早餐一般都喝咖啡。" }, { uz: "U qahvani yaxshi ko'rmaydi.", cn: "他不喜欢咖啡。" }, { uz: "Tuxum yedingizmi?", cn: "吃过鸡蛋了吗?" }, { uz: "Biz taxminan soat o'n ikkida tushlik qilamiz.", cn: "我们大约在12点吃午饭。" }, { uz: "Tushlikka odatda nima yeysizlar?", cn: "你们午饭一般吃什么?" }, { uz: "Tushlikka odatda lag mon yeymiz.", cn: "中午一般吃拉面。" }, { uz: "Ko'pchilik tushlikda tez tayyorlanadigan ovqat yeydi.", cn: "许多人中午吃快餐。" }, { uz: "Kechki ovqatni nechada yeysiz?", cn: "您几点钟吃晚餐?" }, { uz: "Kechki ovqatni soat oltilarda yeyman.", cn: "我下午六点左右吃晚餐。" }, { uz: "Kechki ovqatga ko'pchilik odatda guruchli taomlar yeydi.", cn: "晚餐大家多吃米饭。" }, { uz: "Onam ovqatni shirin tayyorlaydilar.", cn: "妈妈做饭特别好吃。" }, { uz: "Akam doim ko'chada ovqatlanadilar.", cn: "哥哥经常在外面吃饭。" }, { uz: "Amakim pivo ichishni yaxshi ko'radilar.", cn: "我叔叔爱喝啤酒。" }, { uz: "U aroq ichishni umuman yoqtirmaydi.", cn: "他一点都不爱喝酒。" }, { uz: "Yaqin atrofda oshxona bormi?", cn: "这附近有餐厅吗?" }, { uz: "Yo'lning narigi tomonida oshxona bor.", cn: "马路对面就有餐厅。" }, { uz: "Iltimos, menga bir choynak choy bering.", cn: "请给我上一壶茶。" }, { uz: "Men osh buyurtma qilmoqchiman.", cn: "我想点一盘抓饭。" }, { uz: "Bu oshxonaning taomlari juda mazali.", cn: "这家餐厅的饭菜很好吃。" }, { uz: "Bu oshxonada juda mazali osh qilishadi.", cn: "这家餐厅的抓饭非常好吃。" }, { uz: "Uning oyisi lag monni juda mazali pishiradi.", cn: "他妈妈做的拉面很好吃。" }, { uz: "Nonushtada odatda tuxum yeyman va qahva ichaman.", cn: "我早饭一般吃鸡蛋和喝咖啡。" }, { uz: "Biz yozda ko'proq ko'k choy ichamiz.", cn: "夏天我们多喝绿茶。" } ] },
+            { id: 4, title: "第四篇：在学校 (Maktabda)", icon: "🏫", sentences: [ { uz: "Bu maktabmi?", cn: "这里是学校吗?" }, { uz: "Ha, bu boshlang'ich maktab.", cn: "是的,这是一所小学。" }, { uz: "Bu juda ham mashhur o'rta maktab.", cn: "这是一所很有名的中学。" }, { uz: "Ammangizning o'rta maktabi qayerda?", cn: "您姑姑的中学在哪里?" }, { uz: "Boshlang'ich maktabning yonida.", cn: "就在小学旁边。" }, { uz: "O'rta maktab yonidagi universitet.", cn: "中学旁边是大学。" }, { uz: "U matematika o'qituvchisi.", cn: "他是一位数学老师。" }, { uz: "U darsni juda ham qiziqarli o'tadi.", cn: "他的课讲得很好。" }, { uz: "Siz boshlang'ich maktabda o'qituvchimi?", cn: "您是小学老师吗?" }, { uz: "Man universitet talabasiman.", cn: "我是大学生。" }, { uz: "Sizning ammangiz ham o'qituvchimi?", cn: "您姑姑也是老师吗?" }, { uz: "Ha, u ham o'qituvchi, ham fan nomzodi.", cn: "是的,她既是老师,也是副博士。" }, { uz: "Yo'q, u universitetda professor.", cn: "不是,她是大学教授。" }, { uz: "Uning deyarli har kuni darsi bor.", cn: "她几乎每天都有课。" }, { uz: "O'quvchilar uning darsini eshitishni yaxshi ko'rishadi.", cn: "学生们很喜欢听他讲课。" }, { uz: "U qaysi institutda dars beradi?", cn: "她在哪个学院教书?" }, { uz: "U o'zbek tilidan dars beradi.", cn: "他教乌兹别克语课。" }, { uz: "Bu universitetda juda ko'p mutaxassisliklar bor: tilshunoslik, iqtisodiyot, tibbiyot.", cn: "这所大学有很多专业:语言文学、经济学、医学等。" }, { uz: "Maktabda kutubxona bormi?", cn: "学校里有图书馆吗?" }, { uz: "Kutubxonadan tashqari qiroatxonasi ham bor.", cn: "不仅有图书馆,还有阅览室。" }, { uz: "Bu joy maktabning maydoni.", cn: "这里是学校的运动场。" }, { uz: "Voy, bu maktab maydoni buncha katta.", cn: "哇,这所学校的运动场真大呀!" }, { uz: "Maktab har yili iyun oyida sport musobaqasi o'tkazadi.", cn: "学校每年六月都在这里开运动会。" }, { uz: "O'quvchilar o'z xohishi bilan har xil musobaqalarda ishtirok etishadi.", cn: "学生们都自愿参加各种体育比赛。" }, { uz: "Bu maktabda zamonaviy binolar ham bor.", cn: "这所学校还有现代化的教学楼。" }, { uz: "Bu universitetda juda ko'p xorijlik talabalar bor.", cn: "这所大学有很多留学生。" }, { uz: "Bu yerda qaysi davlatlardan talabalar bor?", cn: "这里有哪些国家的留学生?" }, { uz: "Men bu yerda doktoranturada o'qishga ariza bersam bo'ladimi?", cn: "我可以申请在这里读博士学位吗?" }, { uz: "Qaysi universitet xorijiy talabalarga grantlar beradi?", cn: "哪一所大学给留学生提供奖学金?" }, { uz: "Bu yerning o'quvchilari tirishqoq.", cn: "这里的学生都很勤奋。" } ] },
+            { id: 5, title: "第五篇：找工作 (Ish qidirmoq)", icon: "💼", sentences: [ { uz: "Siz ishlaysizmi?", cn: "您工作了吗?" }, { uz: "Men keyingi yil ishlamoqchiman.", cn: "我打算明年参加工作。" }, { uz: "Akangiz qayerda ishlaydi?", cn: "您哥哥在哪儿工作?" }, { uz: "U davlat ishxonasida ishlaydi.", cn: "他在政府部门工作。" }, { uz: "U juda yaxshi ish topdi.", cn: "他找到了一份好工作。" }, { uz: "Sizning ukangiz qachon ishlagan?", cn: "您弟弟是什么时候工作的?" }, { uz: "U o'tgan yili ishlagan.", cn: "他去年参加了工作。" }, { uz: "Siz har kuni sakkiz soat ishlaysizmi?", cn: "您每天都工作八个小时吗?" }, { uz: "Ha, biz har kuni sakkiz soat ishlaymiz.", cn: "是的,我们每天工作八个小时。" }, { uz: "Men hali ishlamayman, men hozir magistraturada o'qiyapman.", cn: "我还没有工作,我是在读研究生。" }, { uz: "Menga ish kerak.", cn: "我需要一份工作。" }, { uz: "Men ishsizman.", cn: "我没有工作。" }, { uz: "Qayerdan ish topish mumkin?", cn: "在哪儿能找到工作啊?" }, { uz: "Sizning e'loningizni gazetada ko'rdim.", cn: "我看了您登在报纸上的招聘广告。" }, { uz: "Men doimiy (vaqtinchalikka) ish qidirayapman.", cn: "我在找长期(短期)的工作。" }, { uz: "Soatiga qancha to'laysiz?", cn: "您每小时付多少钱?" }, { uz: "Oylik ish haqi qancha?", cn: "每个月的工资是多少钱?" }, { uz: "Mening oliy ma'lumotim bor.", cn: "我受过高等教育。" }, { uz: "Men mashina haydash, kompyuterda ishlashni bilaman.", cn: "我会开车、用电脑工作。" }, { uz: "Men sentabrgacha ishlab tura olaman.", cn: "我可以工作到9月。" }, { uz: "Siz oldin biror ish bilan shug'ullanganmisiz?", cn: "您以前做过什么工作?" }, { uz: "Ular ishga mashinada borishadimi?", cn: "他们开车上班吗?" }, { uz: "Ba'zida mashinada borishadi.", cn: "有的时候开车。" }, { uz: "Siz har kuni ertalab soat nechada ishga borasiz?", cn: "您每天早上几点上班?" }, { uz: "Men har kuni ertalab soat sakkiz yarimda ishga borishim kerak.", cn: "我必须每天早上八点半上班。" }, { uz: "Lekin, ko'pincha avtobus yoki metroda borishadi.", cn: "但是,他们乘公交车或地铁的时候多一些。" }, { uz: "Sizlarning ish sharoitingiz qanday?", cn: "你们的工作环境如何?" }, { uz: "Bizning ish muhutimiz juda ham yaxshi.", cn: "我们的工作环境很好。" }, { uz: "Ishlaringizga omad tilayman.", cn: "祝您工作愉快。" }, { uz: "Men albatta qunt bilan ishlashim kerak.", cn: "我一定会努力工作。" } ] },
+            { id: 6, title: "第六篇：出行 (Safarga chiqmoq)", icon: "🚖", sentences: [ { uz: "Hozir soat necha bo'ldi?", cn: "现在几点了?" }, { uz: "Hozir ertalabki to'qqiz.", cn: "现在是上午九点。" }, { uz: "Kechirasiz, avtobus bekati qayerda?", cn: "您好!请问公交车站在哪儿?" }, { uz: "Shu yerdan to'g'ri 50 metr yursangiz, ko'chaning boshida bekat bor.", cn: "从这里直走50米,路口附近就有车站。" }, { uz: "Qanday qilib taksi chaqirsam bo'ladi?", cn: "我怎么叫出租车呢?" }, { uz: "Siz taksi haydovchisi bilan yo'lkirani kelishib oling.", cn: "您要和出租车司机谈好路费。" }, { uz: "Bu soat nechadagi kino chiptasi?", cn: "这是几点的电影票?" }, { uz: "Bu yakshanba kun soat o'n besh-u yigirma beshdagi kino chiptasi.", cn: "这是星期天下午3点25分的电影票。" }, { uz: "Eng yaqin metro bekati qayerda?", cn: "最近的地铁站在哪儿?" }, { uz: "Metro jetonlarini qayerdan sotib olsam bo'ladi?", cn: "我在哪儿能买到地铁票?" }, { uz: "Sizlar tushdan keyin soat nechada yo'lga chiqasizlar ?", cn: "你们下午几点出发?" }, { uz: "Tushdan keyin ikki yarimda yo'lga chiqamiz.", cn: "我们下午两点半出发。" }, { uz: "Sizlar qayerga sayohatga borishni rejalashtirdingiz?", cn: "你们计划去哪里玩?" }, { uz: "Biz uch kunga Samarqandga bormoqchimiz.", cn: "我们打算去撒马尔罕玩三天。" }, { uz: "Buxoro go'zal va qadimiy shahar.", cn: "布哈拉是一座美丽而古老的城市。" }, { uz: "Men yana qadimgi Xiva shahriga bormoqchiman.", cn: "我还想去希瓦古城旅游。" }, { uz: "Toshkentdan Andijongacha qancha vaqtda boriladi?", cn: "从塔什干到安集延要多长时间?" }, { uz: "Siz poyezd yoki samolyotda borsangiz bo'ladi.", cn: "你可以乘坐火车或者飞机。" }, { uz: "Bu poyezd soat nechada yuradi?", cn: "这趟火车几点开?" }, { uz: "Ertalab soat o'ndan o'n besh daqiqa o'tganda yuradi.", cn: "上午十点一刻开。" }, { uz: "Iltimos, meni vokzalga eltib qo'ying.", cn: "请把我送到火车站。" }, { uz: "Bu avtobus aeroportga boradimi?", cn: "这趟公交车到机场吗?" }, { uz: "Aeroportga borish uchun aeroportga boradigan avtobusga o'tiring.", cn: "去机场请您乘坐机场公交车。" }, { uz: "Men oldindan mehmonxona bron qilmoqchiman.", cn: "我想预订酒店。" }, { uz: "U ehtimol bir hafta tursa kerak.", cn: "他可能要住一个星期。" }, { uz: "Dam olish kunlari ham ishlaymiz.", cn: "休息日我们也工作。" }, { uz: "Kechirasiz, muzeyga qanday borsam bo'ladi?", cn: "请问我怎么去博物馆?" }, { uz: "Sen avval maydonga, so'ng savdo markaziga borishing mumkin.", cn: "你可以先去广场,然后去购物中心。" }, { uz: "Bu yerning eng mashhur obidalari qayerda?", cn: "这里最著名的景点是哪里?" }, { uz: "Sizlarga quvnoq safarlar tilayman!", cn: "祝你们旅途愉快!" } ] },
+            { id: 7, title: "第七篇：谈天气和季节 (Ob-havo)", icon: "⛅", sentences: [ { uz: "Bugun havo qanday?", cn: "今天天气怎么样?" }, { uz: "Bugun havo ochiq.", cn: "今天是晴天。" }, { uz: "Bugun havo juda sovuq.", cn: "今天很冷。" }, { uz: "Ertangi ob-havo ma'lumotini ko'rdingizmi?", cn: "看明天的天气预报了吗?" }, { uz: "Bugun tuman tushishi mumkin.", cn: "今天会有雾。" }, { uz: "Kechqurun qattiq shamol esishi mumkin.", cn: "晚上可能会刮大风。" }, { uz: "Tashqarida bo'ron, ehtimol qor yog'ishi mumkin.", cn: "外面在刮风,可能要下雪。" }, { uz: "Bu yerda o'tgan kuni kuchli yomg'ir yog'di.", cn: "这里前天下了一场大雨。" }, { uz: "Bugun quyosh charaqlagan ajoyib kun!", cn: "今天真是阳光灿烂的日子!" }, { uz: "Osmonni bulut qopladi, ertaga ehtimol havo bulutli bo'lishi mumkin.", cn: "天上有云彩,明天可能是阴天。" }, { uz: "Sizga qaysi fasl yoqadi?", cn: "您喜欢哪个季节?" }, { uz: "Soyabon olishni unutmang, yozda yomg'ir yog'adi.", cn: "别忘记带雨伞,夏天会下雨。" }, { uz: "Yurtingizda qish kunlari qanday?", cn: "您的家乡冬季怎么样?" }, { uz: "Bu yerda qishda kuchli qor yog'adimi?", cn: "这个地方冬天下大雪吗?" }, { uz: "Bunday ob-havoda nima kiygan ma'qul?", cn: "这样的天气穿什么好啊?" }, { uz: "Yurtingizda nechta fasl bor?", cn: "您的家乡有几个季节?" }, { uz: "Bu yerning bahor havosi juda iliq.", cn: "这里的春天很温暖。" }, { uz: "Yozda jazirama issiq bo'ladi.", cn: "夏季天气会非常热。" }, { uz: "Bu yerda bahor erta keladi.", cn: "这里的春天来得早。" }, { uz: "Havo kundan kunga sovib ketmoqda.", cn: "天气一天比一天冷了。" }, { uz: "Shimolning qish fasli juda sovuq.", cn: "北方的冬天很冷。" }, { uz: "Janubning yoz fasli juda issiq.", cn: "南方的夏天很热。" }, { uz: "Kuz oylarida daraxt barglari juda chiroyli bo'ladi.", cn: "秋天的树叶很漂亮。" }, { uz: "Havo ajoyib, shunday emasmi?", cn: "天气特别好,不是吗?" }, { uz: "Bu yerda ertalab va kechqurunlari havo salqin bo'ladi.", cn: "这里早晚天气很凉爽。" }, { uz: "Bu yerning havosi juda nam (quruq).", cn: "这里的天气很湿润(干燥)。" }, { uz: "Ko'chada chaqmoq chaqib, yomg'ir yog'ishi mumkin.", cn: "外面可能会打雷、下雨。" }, { uz: "Bunday havoda ko'chaga chiqmagan ma'qul.", cn: "这样的天气最好不要出去。" }, { uz: "Menga bahorning mayin shabadasi yoqadi.", cn: "我喜欢春天温和的风。" }, { uz: "Bu yerda kuzda meva-sabzavotlar juda arzon bo'ladi.", cn: "秋天这里的水果蔬菜都很便宜。" } ] },
+            { id: 8, title: "第八篇：打电话 (Qo'ng'iroq)", icon: "📞", sentences: [ { uz: "Salom, sizga kim kerak?", cn: "您好!找哪位?" }, { uz: "Siz XX xonimmisiz?", cn: "您是XX女士吗?" }, { uz: "Iltimos, menga XX xonimni topib bersangiz.", cn: "麻烦找一下XX女士。" }, { uz: "Iltimos, ozroq kutib turing.", cn: "请您等一会儿。" }, { uz: "U bu yerda emas, chiqib ketdi.", cn: "他(她)不在,出去了。" }, { uz: "Biror xabar qoldirasizmi?", cn: "您要留言吗?" }, { uz: "Men unga sizga qo'ng'iroq qilishini aytaman.", cn: "我转告他(她)给您回电话。" }, { uz: "Men XX, siz kimsiz?", cn: "我是XX,您是哪位?" }, { uz: "Men sening sinfdoshing Farxodman.", cn: "我是你的同学法尔哈提。" }, { uz: "U hozir majlisda, qo'ng'iroqqa javob berolmaydi.", cn: "他正在开会,不方便接电话。" }, { uz: "Allo, salom. Kechirasiz, janob XX bormilar?", cn: "喂!您好!请问XX先生在吗?" }, { uz: "U ofisda emas, biron ishingiz bormidi?", cn: "他不在办公室,您有什么事吗?" }, { uz: "Sizga ish masalasida qo'ng'iroq qilyapman.", cn: "我是为了工作给您打电话。" }, { uz: "Sizning telefon raqamingiz necha?", cn: "您的电话号码是多少?" }, { uz: "Siz bilan qanday bog'lansam bo'ladi?", cn: "我怎么跟您联系?" }, { uz: "Mening telefon raqamim 1234567.", cn: "我的电话号码是1234567。" }, { uz: "Menga uning telefon raqamini bera olasizmi?", cn: "您能给我他的电话号码吗?" }, { uz: "Men unga ertaga yana qo'ng'iroq qilaman.", cn: "我明天再给他打。" }, { uz: "Sizga hozir gaplashishga qulaymi?", cn: "您现在方便说话吗?" }, { uz: "Kechirasiz, siz raqamda adashdingiz.", cn: "对不起,您打错电话了。" }, { uz: "Iltimos, unga qo'ng'iroq qilganimni yetkazing.", cn: "请转告一下,我给她打过电话。" }, { uz: "Siz bilan qachon ko'rishsam bo'ladi?", cn: "我什么时候可以和您见面?" }, { uz: "Albatta, siz ertaga tushdan keyin soat uchda firmaga kelishingiz mumkin.", cn: "当然可以,您明天下午三点可以来公司。" }, { uz: "Mumkin bo'lsa, ismingizni yozib olsam.", cn: "如果可以,我记一下您的名字。" }, { uz: "Ertaga ertalab mening vaqtim yo'q, tushlikdan so'ng soat ikkidan keyin vaqtim bor.", cn: "我明天早上没有时间,下午2点以后有时间。" }, { uz: "Mening zarur ishim bor, menejer bilan zudlik bilan ko'rishishim kerak.", cn: "我有急事,需要尽快见到经理。" }, { uz: "Aloqa yaxshi emas, iltimos qaytadan qo'ng'iroq qiling.", cn: "信号不好,请重新拨打一下。" }, { uz: "Men hozir bandman, iltimos ovozli xabar qoldiring.", cn: "我现在有点忙,请您语音留言。" }, { uz: "Bu mening elektron pochta manzilim, elektron hujjatni shu yerga yuboring.", cn: "这是我的电子邮箱地址,请把文件发过来。" }, { uz: "Qo'ng'irog'ingizni kutaman!", cn: "那我等您的电话。" } ] },
+            { id: 9, title: "第九篇：谈兴趣爱好 (Qiziqish)", icon: "🎨", sentences: [ { uz: "Siz nimaga qiziqasiz?", cn: "您对什么感兴趣?" }, { uz: "Uning xolasi ovqat pishirishga qiziqadi.", cn: "他的姨妈对做饭很感兴趣。" }, { uz: "Onam kompyuter o'yinlariga qiziqmaydilar.", cn: "我妈妈不喜欢打电脑游戏。" }, { uz: "Siz sportni yaxshi ko'rasizmi?", cn: "您喜欢运动吗?" }, { uz: "Men yugurishni juda ham yaxshi ko'raman.", cn: "我很喜欢跑步。" }, { uz: "U har kuni basketbol o'ynashadi.", cn: "他每天都打篮球。" }, { uz: "Men musiqa tinglashni yaxshi ko'raman.", cn: "我爱听音乐。" }, { uz: "Lekin, tog'am mashina haydashni juda yaxshi ko'radilar.", cn: "但我舅舅特别爱开车。" }, { uz: "Otam rasm chizishni yaxshi ko'radilar.", cn: "爸爸很喜欢画画。" }, { uz: "Men futbol ko'rishni yoqtiraman, lekin o'ynay olmayman.", cn: "我喜欢看足球赛,但是我不会踢球。" }, { uz: "Siz bo'sh vaqtingizda nimalar bilan shug'ullanasiz?", cn: "您在空闲的时候做什么?" }, { uz: "Mening xobbilarim juda ko'p.", cn: "我的爱好很多。" }, { uz: "Men rasm chizish to'garagiga qatnashaman.", cn: "我参加了绘画班。" }, { uz: "Qo'shiq kuylashdan tashqari, men yana televizor ko'rishni yoqtiraman.", cn: "除了唱歌,我还喜欢看电视。" }, { uz: "U qanday ko'rsatuvlarni ko'rishni yoqtiradi?", cn: "他喜欢看什么样的电视节目?" }, { uz: "Sen kino ko'rishni yaxshi ko'rasanmi?", cn: "你爱看电影吗?" }, { uz: "Onam har dam olish kuni teatr tomosha qilishga boradilar.", cn: "我妈妈每个周末都会去看话剧。" }, { uz: "Singlim zamonaviy qo'shiqlarni kuylashni yaxshi ko'radi.", cn: "妹妹爱唱流行歌曲。" }, { uz: "Bobom har kuni sayrga chiqadilar.", cn: "我爷爷每天都散步。" }, { uz: "Buvim uyda gul o'stirishni yaxshi ko'radilar.", cn: "奶奶喜欢在家种花。" }, { uz: "Sizga qanday kitoblarni o'qish yoqadi?", cn: "您喜欢读什么书?" }, { uz: "Men detektiv asarlar o'qishni xush ko'raman.", cn: "我喜欢读侦探作品。" }, { uz: "Dam olish kunlaringizda nimalar qilasiz?", cn: "每个星期日您做些什么事情?" }, { uz: "Men kechqurunlari shaxmat o'ynashni yoqtiraman.", cn: "我们喜欢在晚上下象棋。" }, { uz: "Senga yana nima qilish yoqadi?", cn: "你还喜欢做什么?" }, { uz: "U yoshligidan badminton o'ynashni yoqtiradi.", cn: "他年轻的时候就喜欢打羽毛球。" }, { uz: "Men muiltfilm ko'rishni yoqtirmayman, menga jangari filmlar juda yoqadi.", cn: "我不喜欢看动画片,特别喜欢动作片。" }, { uz: "Sen nima uchun roman o'qishni yoqtirasan?", cn: "你为什么喜欢看小说?" }, { uz: "Hozirgi yoshlarning hammasi telefon o'yinlarini o'ynashni yoqtirishadi.", cn: "现在的年轻人都喜欢打手机游戏。" }, { uz: "Mening ota-onam internetdan yangiliklarni o'qishni yoqtirishmaydi.", cn: "我的父母都不爱用电脑看新闻。" } ] },
+            { id: 10, title: "第十篇：谈家庭 (Turmush)", icon: "🏠", sentences: [ { uz: "Siz turmush qurdingizmi?", cn: "您结婚了吗?" }, { uz: "Men hali uylanganim yo'q.", cn: "我还没有结婚。" }, { uz: "Sizning yoqtirganingiz bormi?", cn: "您有喜欢的人吗?" }, { uz: "Mening sevgan qizim bor.", cn: "我已经有女朋友了。" }, { uz: "Men yolg'izman.", cn: "我是单身。" }, { uz: "Men allaqachon turmush qurganman.", cn: "我早就结婚了。" }, { uz: "Bizning ikkita farzandimiz bor.", cn: "我们有两个孩子。" }, { uz: "Mening bitta qizim va bitta o'g'lim bor.", cn: "我有一个女儿和一个儿子。" }, { uz: "Sizlarning o'zingizning uyingiz bormi?", cn: "你们有自己的房子吗?" }, { uz: "Bizning o'zimizning alohida uyimiz yo'q.", cn: "我们没有自己的房子。" }, { uz: "Biz ota-onamiz bilan yashaymiz.", cn: "我们和父母住在一起。" }, { uz: "Biz hayotda bir-birimizga g'amxo'rlik qilishimiz mumkin.", cn: "我们可以在生活上相互照顾。" }, { uz: "Opangning sevgan yigiti bormi?", cn: "你姐姐有男朋友吗?" }, { uz: "U hali sevishib ko'rmagan-ku.", cn: "他(她)还没谈恋爱呢。" }, { uz: "Sizlar qayerda yashaysizlar?", cn: "你们住在哪里?" }, { uz: "Ular yaqinda yangi uy sotib olishdi.", cn: "他们最近买新房子了。" }, { uz: "Sizlar ko'p qavatli uyda yashaysizlarmi?", cn: "你们住楼房吗?" }, { uz: "Yo'q, biz bir qavatli uyda yashaymiz.", cn: "不,我们住平房。" }, { uz: "Sizlarning farzandingiz bormi?", cn: "你们有孩子吗?" }, { uz: "Opamning homilador bo'lganiga endi uch oy bo'ldi.", cn: "我姐姐怀孕才三个月。" }, { uz: "Singlim o'tgan haftada o'g'il farzandli bo'ldi.", cn: "我妹妹上个星期生了个男孩儿。" }, { uz: "Akamning bitta o'g'il va bitta qiz farzandi bor.", cn: "我哥哥有一个儿子和一个女儿。" }, { uz: "Ular egizaklar.", cn: "他们俩是双胞胎。" }, { uz: "U o'g'lini bog'chaga olib ketgan.", cn: "她把儿子带去幼儿园了。" }, { uz: "Mening qizim o'rta maktabda o'qiydi, har kuni jamoat transportida darsga boradi.", cn: "我的女儿在上中学,每天乘公共交通去上课。" }, { uz: "Uning ukasi Samarqanddagi universitetga o'qishga kirgan, faqat ta'tilda qaytishi mumkin.", cn: "他的弟弟在撒马尔罕上大学,放假才能回来。" }, { uz: "Bizning oilamizning qarindoshlari ko'p, tez-tez bizni ko'rgani kelib turishadi.", cn: "我家的亲戚很多,经常来看望我们。" }, { uz: "Dugonam har hafta qaynonasining uyidan onasining uyiga boradi.", cn: "每个星期,我的朋友都会从婆家回娘家。" }, { uz: "Yangi yilni nishonlash vaqtida biz albatta bobo va buvilarimizning uylariga borishimiz kerak.", cn: "过年过节的时候,我们一家人一定要去爷爷奶奶家。" }, { uz: "Ba'zan akam, opam va men birga spektakl ko'rgani borib turamiz.", cn: "有时候,哥哥、姐姐和我一起去看话剧。" }, { uz: "Dadamning ikki akasi va uchta singlisi bor, ular katta oila.", cn: "我的爸爸有两个哥哥和三个妹妹,他们是大家庭。" }, { uz: "Tog'am tez-tez bizlarnikiga kelib, biz bilan shaxmat o'ynab turadilar.", cn: "舅舅经常来我家和我们下国际象棋。" }, { uz: "Navro'z bayramini biz birga nishonlaymiz.", cn: "我们会在一起庆祝纳吾热孜节。" }, { uz: "Mening xolam Toshkentda yashaydilar, dam olish kuni men ularnikiga boraman.", cn: "我的姨妈住在塔什干,周末我去她的家。" }, { uz: "Biz aka-uka, opa-singillarning munosabatimiz juda yaxshi, bir-birimizga mehribonmiz.", cn: "我们兄弟姐妹关系特别好,彼此关心爱护。" }, { uz: "Bizning oilamiz baxtli oilalardan biridir.", cn: "我们是一个幸福的家庭。" } ] },
+            { id: 11, title: "第十一篇：在医院 (Kasalxonada)", icon: "🏥", sentences: [ { uz: "Bu atrofda kasalxona bormi?", cn: "这附近有医院吗?" }, { uz: "Oldingizdagi anavi binoning o'zi kasalxona.", cn: "您前面的那栋楼就是医院。" }, { uz: "Kasalxonaga qanday boriladi?", cn: "去医院怎么走?" }, { uz: "Mana shu katta yo'lni bo'ylab to'g'riga yurasiz.", cn: "顺着这条大道一直走。" }, { uz: "Keyin uchinchi qizil chiroqqa yetganingizda o'ngga burilasiz.", cn: "然后在第三个红绿灯右转。" }, { uz: "Unda o'ngga burilgach yetib olar ekanmanda?", cn: "那么右转就到了吗?" }, { uz: "O'ngga burilganingizdan so'ng yana oldinga 400 metr yurish kerak.", cn: "右拐以后还要向前走四百米。" }, { uz: "Bu yerda qanday turdagi kasalxonalar bor?", cn: "这里有哪些类型的医院?" }, { uz: "Bu yerda umumiy kasalxona hamda maxsus kasalxona ham bor.", cn: "这里有综合医院,也有专科医院。" }, { uz: "Maxsus kasalxonada dermatologiya, kardiologiya, shuningdek onkologiya kasalxonalari bor.", cn: "专科医院有皮肤、心脏以及肿瘤专科医院。" }, { uz: "Kasal qabul qilish bo'limi qayerda?", cn: "门诊部在哪里?" }, { uz: "Kasal qabul qilish bo'limi katta zalning chap tarafida.", cn: "门诊部在大厅的左侧。" }, { uz: "Men navbatga yozilmoqchiman.", cn: "我要挂号。" }, { uz: "Qaysi bo'limga navbat olmoqchisiz?", cn: "您挂什么科?" }, { uz: "Men ichki kasalliklar bo'limiga navbat olmoqchiman.", cn: "我要挂内科的号。" }, { uz: "Men mutaxassisga navbat olmoqchiman.", cn: "我想挂专家号。" }, { uz: "Navbatga yozilgan nomeringizni bu yerga qo'ying.", cn: "请把您的号放在这里。" }, { uz: "Qayeringiz og'riyapti?", cn: "您哪里不舒服?" }, { uz: "Men shamollaganga o'xshayman, boshim og'riyapti.", cn: "我好像感冒了,头疼。" }, { uz: "Termometrni qo'ltig'ingizga qo'ying.", cn: "请把体温计放在您腋下。" }, { uz: "Sizning haqiqatda isitmangiz bor.", cn: "您确实发烧了。" }, { uz: "Shamollaganingizga necha kun bo'ldi?", cn: "您伤风几天了?" }, { uz: "Birorta dori ichdingizmi?", cn: "吃过什么药吗?" }, { uz: "Hech qanday dori ichmadim.", cn: "我没有吃过任何药。" }, { uz: "Unda sizga dori yozib beraman.", cn: "那么,我给您开点药吧。" }, { uz: "Uyingizga qaytib, ko'proq choy iching, yaxshi dam oling.", cn: "您回去多喝水,好好休息。" }, { uz: "Bu yer dori olish joyi.", cn: "这是取药处。" }, { uz: "Bu isitma tushiruvchi dori.", cn: "这是退烧药。" }, { uz: "Shamollashga qarshi dorini bir kunda uch marta ichasiz, har safar ikki donadan ichasiz.", cn: "感冒药一天吃三次,每次吃两片。" }, { uz: "Dorilaringizni oling, xayr!", cn: "请您把药拿好,再见。" } ] },
+            { id: 12, title: "第十二篇：购物 (Xarid)", icon: "🛍️", sentences: [ { uz: "Men bir ozga ko'chaga chiqib kelishim kerak.", cn: "我要出去一趟。" }, { uz: "Qayerga borasiz? Bozorgami ?", cn: "您要去哪里?去逛街吗?" }, { uz: "Qaysi bozorga?", cn: "去哪个市场?" }, { uz: "Supermarketga ketyapman.", cn: "我正要去超级市场。" }, { uz: "Nima sotib olmoqchisiz?", cn: "您要买什么?" }, { uz: "Oziq-ovqat sotib olmoqchiman.", cn: "我要买吃的。" }, { uz: "Dehqon bozoridagi sabzavot va mevalar ham yangi, ham arzon.", cn: "农贸市场的蔬菜水果又新鲜又便宜。" }, { uz: "U ham oziq-ovqat mahsulotlari sotib olmoqchimi?", cn: "她也要买吃的东西吗?" }, { uz: "Yo'q, singlim yozgi kiyim sotib olishi kerak.", cn: "不是,我妹妹要买夏装。" }, { uz: "Savdo markazida hamma narsa bor.", cn: "购物中心里什么都有。" }, { uz: "Siz nima xarid qilmoqchisiz?", cn: "您要买什么?" }, { uz: "Kechirasiz, menga anavi ko'ylakni olib bering.", cn: "请您给我拿一下那件衬衫。" }, { uz: "Bu ustki kiyim qancha turadi?", cn: "这件上衣多少钱?" }, { uz: "Bu kiyim narxiga yarasha.", cn: "这件衣服的价格合理。" }, { uz: "Bu ko'ylak chiroylimi?", cn: "这条连衣裙好看吗?" }, { uz: "Menimcha juda chiroyli.", cn: "我觉得很好看。" }, { uz: "Kiygan kiyimim qomatimga mosmi?", cn: "我穿这件衣服合身吗?" }, { uz: "Kiygan kiyimingiz qomatingizga unchalik mos emas.", cn: "您穿不太合身。" }, { uz: "Bu shimning boshqa rangi ham bormi?", cn: "这条裤子有其他的颜色吗?" }, { uz: "Yo'q, faqat qora rangi bor.", cn: "没有,只有黑色的。" }, { uz: "Men bir juft tufli sotib olmoqchiman.", cn: "我想买一双皮鞋。" }, { uz: "Tufli qayerda bor? Kastyum-shimchi?", cn: "请问鞋在哪里?西装呢?" }, { uz: "Tufli aynan shu kirish joyida, kastyum-shim olmoqchi bo'lsangiz uchinchi qavatga chiqing.", cn: "皮鞋就在商场的入口处,买西装你要上三楼。" }, { uz: "Bu ko'ylak arzonroq bo'ladimi?", cn: "这件衬衫能便宜一点儿吗?" }, { uz: "Otam hech narsa sotib olmadi.", cn: "我爸爸什么都没有买。" }, { uz: "Kechirasiz, kassa qayerda?", cn: "你好,收款台在哪里?" }, { uz: "Bu mahsulotlarning hammasi necha pul bo'ldi?", cn: "这些商品一共多少钱?" }, { uz: "Hammasi bo'lib 12000 so'm bo'ldi.", cn: "总共是12000索姆。" }, { uz: "Menga o'rab bersangiz.", cn: "请您给我包装一下。" }, { uz: "Yana kelib turing.", cn: "欢迎您再来。" } ] },
+            { id: 13, title: "第十三篇：在机场 (Aeroportda)", icon: "✈️", sentences: [ { uz: "Bu yer Toshkent aeroporti.", cn: "这里是塔什干机场。" }, { uz: "Men chipta sotib olmoqchiman.", cn: "我想买机票。" }, { uz: "Qayerga borishingiz kerak?", cn: "您要去哪里?" }, { uz: "Shanxayga chiptani C eshigiga borib olasiz.", cn: "去上海的机票要到C口去买。" }, { uz: "Unda siz anavi yerda navbatda turing.", cn: "那么您就在那里排队吧。" }, { uz: "Pekinga bormayman, Si'anga bormoqchiman.", cn: "我不去北京,我要去西安。" }, { uz: "Men 10-may kuniga Samarqandgacha chipta olmoqchiman.", cn: "我想买一张5月10日去撒马尔罕的票。" }, { uz: "10-mayga chipta tugagan, 11-sanaga bo'ladimi?", cn: "5月10日的票已经售完了,11日的可以吗?" }, { uz: "Menga pasportingizni bersangiz.", cn: "请把您的护照给我。" }, { uz: "Bu sizning samolyot chiptangiz.", cn: "这是您的机票。" }, { uz: "Aeroportning ma'lumot berish joyi qayerda?", cn: "机场的问询处在哪里?" }, { uz: "Ma'lumot berish joyi katta zalining kirish joyida.", cn: "问询处在机场大厅的入口处。" }, { uz: "Kechirasiz, xavfsizlik nazorat punkti qayerda?", cn: "请问,安检口怎么走?" }, { uz: "Xavfsizlik nazorat punktiga to'g'riga 200 metr yurib, keyin chapga burilishingiz bilan yetib olasiz.", cn: "直走二百米,然后左拐就到安检口了。" }, { uz: "Yuklaringizni unutmang.", cn: "请您把行李拿好(别忘了您的行李)。" }, { uz: "Iltimos, chamadoningizni ochsangiz, tekshiruvdan o'tkazishimiz kerak.", cn: "请打开您的箱子,我们需要检查。" }, { uz: "Bortga chiqish vaqtida faqat bitta kichik sumka olinadi.", cn: "登机时只能带一个小提包。" }, { uz: "Yuklanadigan bagajingizning og'irligi 20 kilogrammdan oshib ketmasligi kerak.", cn: "您的托运行李重量不能超过二十公斤。" }, { uz: "Bu kompyuter uchun soliq to'lashingiz kerak.", cn: "这个电脑需要缴税。" }, { uz: "Sizning yukingiz og'ir chiqdi, jarima to'lashingizga to'g'ri keladi.", cn: "您的行李超重了,需要交费。" }, { uz: "Bu kosmetika vositasi sig'imi 100 millilitrdan ko'p, yoningizda olib o'tishingiz mumkin emas.", cn: "这个化妆品超过了100毫升,不能随身携带。" }, { uz: "Urumchiga borish uchun bortga chiqish joyi qayerda?", cn: "去乌鲁木齐的登机口在哪里?" }, { uz: "Mana shu A eshigidan.", cn: "就在A口登机。" }, { uz: "Qachon bortga chiqish boshlanadi?", cn: "什么时候开始登机?" }, { uz: "Bortga chiqish yarim soatdan keyin boshlanadi.", cn: "半小时以后开始登机。" }, { uz: "Kecharasiz, sizning reysingiz kechiktirildi, iltimos kutish zalida e'lonni kuting.", cn: "对不起,您的航班已延误,请您在候机厅等候通知。" }, { uz: "Aeroport ichkarisida boj olinmaydigan do'konlar tarmog'i mavjud, o'sha yerdan suvenirlar sotib olishingiz mumkin.", cn: "机场里有免税店,可以买纪念品。" }, { uz: "Sizning joyingiz o'n sakkizinchi qator A o'rindiq.", cn: "您的座位是18排A座。" }, { uz: "Borib o'zingizning o'rindig'ingizga yaxshilab joylashib oling.", cn: "请您在自己的座位上坐好。" }, { uz: "Samolyot ko'tarildi ! Marhamat qilib xavfsizlik kamarini taqib oling!", cn: "飞机起飞了,请您系好安全带!" } ] },
+            { id: 14, title: "第十四篇：签证与入境 (Viza)", icon: "🛂", sentences: [ { uz: "Men viza olmoqchiman.", cn: "我想申请签证。" }, { uz: "Vizani qayerda rasmiylashtirish mumkin?", cn: "我应该在哪里办理签证?" }, { uz: "Bormoqchi bo'lgan davlatingizning elchixonasi yoki konsullik idorasiga murojaat qilganingiz ma'qul.", cn: "您得去前往国家的大使馆或者领事馆申请。" }, { uz: "Chet elga chiqishdan asosiy maqsadingiz nima?", cn: "您出国的主要目的是什么?" }, { uz: "Men sayohatchi sifatida ketayapman, bu ish joyimning ma'lumotnomasi.", cn: "我是以游客的身份出国,这是工作单位的证明。" }, { uz: "Men ta'lim olish maqsadida chet elga chiqmoqchiman.", cn: "我的目的是出国留学。" }, { uz: "Konsullik bo'limiga qanday hujjatlar taqdim etishim kerak?", cn: "我需要向领事处提交哪些资料?" }, { uz: "Viza talabnomasi va elektron anketa.", cn: "可以在大使馆网站提交签证申请信和电子申请表。" }, { uz: "To'ldirilgan viza anketasi, pasport, 3 ta rangli rasm va turistik agentlikdan xat taqdim etasiz.", cn: "您需要提交填写好的签证申请表、护照、3张彩色照片和旅行社开具的证明。" }, { uz: "Siz vizada ko'rsatilgan muddatda borib qaytishingiz kerak, uzaytirish mumkin emas.", cn: "您必须在签证的期限内往返,不能延长。" }, { uz: "Assalomu alaykum! O'zbekistonga xush kelibsiz.", cn: "您好!欢迎来到乌兹别克斯坦。" }, { uz: "Iltimos menga pasport va taklifnomangizni bersangiz.", cn: "请出示您的护照和邀请函。" }, { uz: "Davlatimizga kelishingizdan maqsadingiz nima?", cn: "您来我国的目的是什么?" }, { uz: "Men bu yerga ishlash maqsadida kelganman.", cn: "我来这里的目的是工作。" }, { uz: "Bu yerda qancha muddat qolmoqchisiz?", cn: "您打算在这里呆多久?" }, { uz: "Aviachipta yoki safar yo'nalishini ko'rsating.", cn: "请出示您的飞机票或者行程单。" }, { uz: "Sizning viza muddatingiz - yarim yil.", cn: "您的签证期限是半年。" }, { uz: "Sayohatdan tashqari yana boshqa rejalaringiz ham bormi?", cn: "除了旅游,您还有其他计划吗?" }, { uz: "Bu yerda qarindosh-urug' yoki do'stlaringiz bormi?", cn: "您在这里有亲戚朋友吗?" }, { uz: "Men sayyohlik guruhi bilan birinchi marta Toshkentga kelishim.", cn: "我是跟旅游团第一次来塔什干。" }, { uz: "Viza berilgan va tugash muddati vizaning o'zida ko'rsatilgan.", cn: "签证上面就显示了起始时间。" }, { uz: "Bu yerda viza muddatini uzaytirishga ko'maklashuvchi hududiy organlar bormi?", cn: "请问这里有延长签证期限的机构吗?" }, { uz: "Mehmonxonada ro'yxatdan o'tishingiz zarur.", cn: "到达酒店后必须登记。" }, { uz: "O'zbekistonga viza olsh uchun elchixonaning internet saytiga kirib so'rovnomani rasmiylashtirish kerak.", cn: "申请乌兹别克斯坦签证时可以上乌兹别克斯坦驻华大使馆网站填写表格。" }, { uz: "O'zbekistonda juda ko'p xorijiy korxona ishchi-xizmatchilari uchun soliq imtiyozlari berilmoqda.", cn: "目前乌兹别克斯坦政府向很多外国公司的员工提供纳税优惠。" }, { uz: "Viza rasmiylashtirish uchun sayyohlik firma xizmatidan foydalanish juda qulay.", cn: "办理签证时利用旅行社提供的服务很方便。" }, { uz: "2020 yildan O'zbekistonga 30 dan ortiq davlat fuqarolari uchun vizasiz kirishga ruxsat berilgan.", cn: "从2020年起,30多个国家的公民可以免签访问乌兹别克斯坦。" }, { uz: "O'zbekistonga sayohat qiluvchi sayyohlar albatta Samarqand, Buxoro va Xiva shaharlariga borishlari shart.", cn: "来乌兹别克斯坦的游客应该去撒马尔罕、布哈拉和希瓦等城市游玩。" }, { uz: "Toshkentdan Samarqandga tezyurar poyezdda 4 soatda etib borsa bo'ladi.", cn: "从塔什干乘坐高铁四个小时就可以到撒马尔罕。" }, { uz: "Hozir sayyohlar uchun valyuta ayirboshlash bilan bog'liq hech qanday muammo yo'q.", cn: "现在来乌兹别克斯坦的游客不会遇到钱币兑换难的问题。" } ] },
+            { id: 15, title: "第十五篇：留学 (Chet elda o'qish)", icon: "🎓", sentences: [ { uz: "Salom. Men chet elda o'qish uchun ariza bermoqchiman.", cn: "您好!我想申请出国留学。" }, { uz: "O'zbekistondagi universitetga kirishim uchun nimalar kerak bo'ladi?", cn: "在乌兹别克斯坦的大学留学需要什么资料呢?" }, { uz: "O'qishga kirishda yoshga oid cheklovlar bormi?", cn: "入学有年龄限制吗?" }, { uz: "Men Toshkentda ta'lim olishni istayman.", cn: "我想在塔什干求学。" }, { uz: "Lekin, men rus tilini bilmayman.", cn: "但是,我不懂俄语。" }, { uz: "Menga universitet tanlashda yordam bera olasizmi?", cn: "您能帮助我选择大学吗?" }, { uz: "Hujjat topshirish muddatlari qanday?", cn: "提交资料的期限是什么时候?" }, { uz: "Bir yilda ikki marta hujjat topshirish mumkin.", cn: "一年可以申请两次。" }, { uz: "Bu nufuzli universitetlar ro'yxati.", cn: "这是著名大学的邀请函。" }, { uz: "Abituriyentlar ushbu sahifa orqali ariza topshirishlari mumkin.", cn: "预科生可以通过这个网页提交申请。" }, { uz: "Chet elda ta'lim olish uchun qanday grant dasturlari bor?", cn: "留学期间有哪些奖学金项目呢?" }, { uz: "Menga grant olish bo'yicha ma'lumotlar bersangiz.", cn: "请给我提供一下奖学金信息。" }, { uz: "Bakalavr(magistratura, PhD) kurslariga ta'lim granti farqlanadi.", cn: "学士(硕士、博士)课程的奖学金有区别。" }, { uz: "Ushbu grant dasturi o'z ichiga nimalarni qamrab oladi?", cn: "这个奖学金项目包括哪些内容?" }, { uz: "Ushbu grant bepul ta'lim, oylik stipendiya, yashash joyi va sug'urtani qamrab olgan.", cn: "这个奖学金包括学费、月生活费、住宿和保险。" }, { uz: "Men ushbu universitetlar haqida ma'lumot olmoqchiman.", cn: "我想了解一下这些大学的情况。" }, { uz: "Menga grant ariza namunasini bersangiz.", cn: "麻烦您给我奖学金申请书的模板。" }, { uz: "Chet elda tahsil olishni istaganlarga talablar qo'yiladi.", cn: "国外对申请攻读学位的学生都有要求。" }, { uz: "Ro'yxatdan o'tish uchun, iltmos, ushbu hujjatlarni taqdim eting.", cn: "为了顺利申请,请提交这些资料。" }, { uz: "O'qish davomida ishlash imkoniyati mavjudmi?", cn: "留学期间可以工作吗?" }, { uz: "Men aniq bilmayman, sen chet ellik talabalar bo'limidan so'rab ko'r.", cn: "我不清楚,你问一问留学生管理办公室。" }, { uz: "Chet ellik talabalar bo'limi xalqaro almashinuv markazida.", cn: "留学生办公室在国际交流中心。" }, { uz: "Men ko'p darslarni tushunmayapman, til o'rganish kurslariga yozilsam bo'ladimi ?", cn: "我听不懂很多课,可以报名学习语言课程吗?" }, { uz: "Men universitet yotoqxonasida yashamoqchiman.", cn: "我想住在大学宿舍。" }, { uz: "U universitet yotoqxonasida yashashni xohlamaydi, u ijarada turib yashashni xohlaydi.", cn: "他不想住在学校宿舍,他想租房子住。" }, { uz: "Universitet atrofidan ijaraga uy olmoqchiman.", cn: "我想在大学附近租房子。" }, { uz: "Shahar markazida ijara narxi juda qimmat.", cn: "市中心租房很贵。" }, { uz: "Ijaraga olingan uyda men va yana bir kursdoshim birga yashaymiz.", cn: "我和我的一位同学一起住在租的房子。" }, { uz: "Universitet yotoqxonasida sharoitlar juda yaxshi.", cn: "大学宿舍的条件很好。" }, { uz: "Chet ellik talabalar va chet ellik o'qituvchilar universitetning xalqaro bo'limida ro'yxatdan o'tishlari kerak.", cn: "留学生和外教都要在大学国际处登记。" } ] },
+            { id: 16, title: "第十六篇：住宾馆 (Mehmonxonada)", icon: "🏨", sentences: [ { uz: "Bu yerdagi yaxshiroq mehmonxona qeyerda?", cn: "请问哪里有好一点的宾馆?" }, { uz: "Siz mehmonxonada turmoqchimisiz?", cn: "您要住宾馆吗?" }, { uz: "Ha, menga bir kishilik xona kerak.", cn: "是的,我要一个单人间。" }, { uz: "Xonada wi-fi yoki internet bormi? Ishlashim kerak.", cn: "房间有Wi-Fi或者互联网吗?我需要工作。" }, { uz: "Bir kunlik turish puli qancha bo'ladi?", cn: "住一天多少钱?" }, { uz: "Siz necha kun turasiz?", cn: "您要住几天?" }, { uz: "Men bir hafta turaman.", cn: "我要住一个星期。" }, { uz: "O'ninchi qavatda yashaysiz, bo'ladimi?", cn: "您住十层可以吗?" }, { uz: "Men beshinchi qavatdan pastki xonalarda yashamoqchiman.", cn: "我想住五层以下的房间。" }, { uz: "Marhamat, ro'yxatga olish kartasini to'ldiring.", cn: "请填写登记卡。" }, { uz: "Bu xonangizning kartasi.", cn: "这是您房间的门卡。" }, { uz: "Mehmonxona restorani qaysi qavatda?", cn: "宾馆的餐厅在几层?" }, { uz: "Birinchi va ikkinchi qavatlarda restoran bor.", cn: "一层和二层都有餐厅。" }, { uz: "Yuklarimni ko'tarishga yordam beradigan kishi bormi?", cn: "有人帮我提行李吗?" }, { uz: "Xodimimiz sizga yuklarni ko'tarishga yordam beradi.", cn: "我们的服务员会帮您提行李。" }, { uz: "Iltimos, yuklarimni xonamga olib chiqib qo'ysangiz.", cn: "请把行李送到我的房间。" }, { uz: "Xonada issiq suv bormi?", cn: "房间里有热水吗?" }, { uz: "Xonalarda yigirma to'rt soat issiq suv bo'ladi.", cn: "房间里二十四小时供应热水。" }, { uz: "Undan tashqari yana televizor , muzlatgich va kompyuter ham bor.", cn: "此外,还有电视机、电冰箱和电脑。" }, { uz: "Kir yuvish xizmati bormi?", cn: "有洗衣服务吗?" }, { uz: "Bor, bu yerda kir yuvish xizmati qulay narxlarda.", cn: "有,我们这里洗衣的价格合理。" }, { uz: "Bu besh yulduzli mehmonxona.", cn: "这是五星级酒店。" }, { uz: "Shaharlararo qo'ng'iroq qilsa ham bo'ladimi?", cn: "可以打国内长途电话吗?" }, { uz: "Birinchi qavatga borib, garov puli to'lagach, boshqa shaharlarga qo'ng'iroq qilsangiz bo'ladi.", cn: "到一楼接待处交完押金才可以打长途。" }, { uz: "Iltimos, meni ertaga ertalab soat oltida uyg'otsangiz.", cn: "明早六点请叫醒我。" }, { uz: "Kechirasiz, xonani tozalab bering, to'shagimni almashtirib bersangiz.", cn: "请给我打扫一下房间,换一下床单。" }, { uz: "Eng uzog'i bilan xonani nechada qaytarish kerak?", cn: "最晚几点退房?" }, { uz: "Men xonani topshirmoqchiman, necha pul bo'ldi?", cn: "我要退房,多少钱?" }, { uz: "Iltimos, hisob qog'ozi bersangiz.", cn: "请您给我帐单。" }, { uz: "Mehmonxonaning xizmat ko'rsatishi juda zo'r ekan.", cn: "这宾馆的服务真好。" } ] },
+            { id: 17, title: "第十七篇：租房 (Ijaraga uy olish)", icon: "🔑", sentences: [ { uz: "Menga vaqtinchalik yashashga uy kerak.", cn: "我需要一间暂时居住的房子。" }, { uz: "Aeroport yoki vokzallar yaqinida uylar bormi?", cn: "机场或车站附近有房子吗?" }, { uz: "Menga faqat tunab qolish uchun joy kerak.", cn: "我只需要一个过夜的地方。" }, { uz: "Menga barcha sharoitlari bor alohida xona kerak.", cn: "我需要一个条件较好的房间。" }, { uz: "Necha kishi turasizlar?", cn: "你们住几个人?" }, { uz: "Men, ayolim va 1 yashar farzandim bilan turaman.", cn: "我、我的妻子还有一个孩子一起住。" }, { uz: "Turar joydan ro'yxatdan o'tish idorasi qayerda?", cn: "居住地登记局在哪里?" }, { uz: "Yashash joy uchun qanday talablaringiz bor?", cn: "您对居所有什么要求?" }, { uz: "Bir xonali, jihozlangan shinam uy kerak.", cn: "我需要一间有家具的、舒适的房子。" }, { uz: "Ishxonamga yaqin joydan uy qidirayapman.", cn: "我在找离我办公室近的房子。" }, { uz: "Ijaraga uylarni qanday topsam bo'ladi?", cn: "我怎样找出租房?" }, { uz: "Bu yerda ijaraga uy topishga yordam beradigan maxsus agentlik bormi?", cn: "这里有帮助租房的专门机构吗?" }, { uz: "Uzoq muddatli ijara uchun uylarni agentliklar orqali topish mumkin.", cn: "如果要长期租房,可以请房屋代理找房。" }, { uz: "Salom, men bir xonani ijaraga olmoqchi edim.", cn: "您好!我想租一个房间。" }, { uz: "Siz necha xonali uy qidirayapsiz?", cn: "您需要有几个房间的房子?" }, { uz: "Xonada boshqa shaxslar bilan qo'shni bo'lib yashashga qanday qaraysiz?", cn: "您怎么看待与别人合租?" }, { uz: "Bu yerda bir oylik ijara haqqi taxminan qancha?", cn: "这里一个月的房租大约是多少钱?" }, { uz: "Shahar ichi va tashqarisida narxlar har xil.", cn: "市区里和市区外的价格不一样。" }, { uz: "Bu uy juda qulay joyda joylashgan.", cn: "这个房子的位置非常便利。" }, { uz: "Uyga yaqin joyda avtobus yoki metro bekati bormi?", cn: "房子附近有公交车站或者地铁站吗?" }, { uz: "Menga arzonroq uy kerak.", cn: "我需要便宜一点的房子。" }, { uz: "Uyning bashqa narxlar ayrim hisoblanadi.", cn: "房子的其他费用要单独计算。" }, { uz: "Bizda bir nechta bo'sh uylar mavjud, siz qaysi kuni kelib ko'rmoqchisiz?", cn: "我们现在有几套空房子,您哪一天要过来看?" }, { uz: "Mening shanba kuni vaqtim bor, shunda borib ko'rishim mumkin.", cn: "我星期六有时间,可以去看房子。" }, { uz: "Agar sizga bu uy yoqqan bo'lsa, ertaga shartnomani imzolashingiz mumkin.", cn: "如果您喜欢这个房子,明天可以签租房合同。" }, { uz: "Siz bir oylik ijara pulini garov sifatida qoldirishingiz kerak.", cn: "您需要交一个月的房租作为押金。" }, { uz: "Uydagi elektr jihoz buzilib qolsa, bizga xabar bering.", cn: "如果家里的电器坏了,请告诉我们。" }, { uz: "Agar ijarani davom ettirmasangiz, iltimos, bizga bir oy oldin oldindan xabar bering.", cn: "您如果不继续租房了,要提前一个月告诉我们。" }, { uz: "Sizga ijara haqqini qanday beraman?", cn: "我怎么把房租交给您?" }, { uz: "Siz mening bank kartamga pul o'tkazishingiz mumkin, yoki men uyga naqd pul olish uchun kelaman.", cn: "您可以存入我的银行卡,或者我来家里取现金。" } ] },
+            { id: 18, title: "第十八篇：旅行 (Sayohat)", icon: "📷", sentences: [ { uz: "Siz sayohatga chiqishni yoqtirasizmi?", cn: "您喜欢旅游吗?" }, { uz: "Men sayohatga chiqishni juda yoqtiraman.", cn: "我很喜欢旅游。" }, { uz: "Oilamdagilarning hammasi sayohatni yoqtirishadi.", cn: "我的家人都喜欢旅游。" }, { uz: "Men yoshligimdan ota-onam bilan sayohatga chiqardim.", cn: "我小时候常和父母一起旅游。" }, { uz: "Biz juda ko'p mashhur joylarni aylanganmiz.", cn: "我们去过很多名胜古迹。" }, { uz: "Insonlar sayohatga chiqish orqali ko'p bilim oladilar.", cn: "人们通过旅游能够学到很多知识。" }, { uz: "Siz buyuk Xitoy devoriga chiqqanmisiz?", cn: "您去过中国长城吗?" }, { uz: "Ikki marta chiqqanman.", cn: "我去过两次。" }, { uz: "Sizlar yana qayerlarga borgansiz?", cn: "你们还去过哪些地方?" }, { uz: "Yana Shanghaiga borganmiz.", cn: "还去过上海。" }, { uz: "O'zbekistanning sayohat qiladigan joylari juda ko'p.", cn: "乌兹别克斯坦旅游的地方有很多。" }, { uz: "Siz sayohatga kelganmisiz?", cn: "您是来旅游的吗?" }, { uz: "Ha, men sayohatga ishqiboz kishiman.", cn: "是的,我是一名旅游爱好者。" }, { uz: "Turistik kirish chiptalari qancha turadi?", cn: "旅游门票多少钱?" }, { uz: "Har bir kishiga 1800 so'mdan.", cn: "每人1800索姆。" }, { uz: "Bu yerda sayohat avtobusi bormi?", cn: "这里有旅游巴士吗?" }, { uz: "Sayohat vaqtida sayohat avtobusiga o'tirish kerak.", cn: "旅游时都要乘坐旅游巴士。" }, { uz: "Sizlarga yo'l ko'rsatuvchi kerakmi?", cn: "你们需要导游吗?" }, { uz: "Bitta yo'l ko'rsatuvchi kerak.", cn: "需要一名导游。" }, { uz: "Yo'l ko'rsatuvchi ingliz tilida so'zlasha oladimi?", cn: "导游会说英语吗?" }, { uz: "Uning ingliz tili darajasi juda yaxshi.", cn: "她的英语水平很高。" }, { uz: "Siz avval bu yerga kelganmisiz?", cn: "您来过这里吗?" }, { uz: "Yo'q, bir marta ham kelmaganman.", cn: "没有,一次也没有来过。" }, { uz: "Ular shimoldagi yaylovda bo'lishgan.", cn: "他们曾去过北方的草原。" }, { uz: "Bu yerga mening birinchi marta kelishim.", cn: "我是第一次来这里。" }, { uz: "Bu yerning manzaralari juda chiroyli ekan.", cn: "这里的景色真美。" }, { uz: "Ukam bu yerda ko'plab chiroyli manzaralarini suratga oldi.", cn: "我弟弟在这里拍了很多美丽的风景照。" }, { uz: "Rostini aytsam, bunaqa chiroyli manzaralarni ko'rmaganman.", cn: "说实话,我真没有见过这么美丽的景色。" }, { uz: "Men dengiz bo'yiga borishni va yaylovlarni tomosha qilishni yoqtiraman.", cn: "我喜欢去海边,也喜欢去草原。" }, { uz: "Bu yerda cheksiz cho'llarni ham yam-yashil vodiylarni ham uchratish mumkin.", cn: "在这儿,可以看到无尽的戈壁和青翠的绿洲。" } ] },
+            { id: 19, title: "第十九篇：美容美发 (Orastalik)", icon: "💇", sentences: [ { uz: "Bu yerda go'zallik saloni bormi?", cn: "这里有美容院吗?" }, { uz: "Men yuz terimning holatidan xavotirdaman, sizda namlantiruvchi vositalar bormi?", cn: "我很担心我的面部皮肤状态,你们有补水的办法吗?" }, { uz: "Sizga yuz terisini tozalovchi muolajani taklif etaman.", cn: "我给您推荐我们的洁面理疗。" }, { uz: "Sizlarda kosmetolog ham bormi?", cn: "你们也有美容师吗?" }, { uz: "Mening qoshlarimni tekislab qo'ysangiz.", cn: "请给我修一下眉毛。" }, { uz: "Saloningizda yuz parvarishi vositalari asosan qaysi firmaniki?", cn: "您美容院的面部美容产品是在哪里生产的?" }, { uz: "Quyoshdan saqlovchi kremlardan qaysinisini tavsiya etasiz?", cn: "您推荐哪一种防晒霜?" }, { uz: "Sizning yuz teringiz juda quruq ekan, sizga nanlantiruvchi kremlar bilan massaj tavsiya etaman.", cn: "您的脸部皮肤很干燥,我建议您做保湿按摩。" }, { uz: "Mening yuz terimga mos krem tanlab bersangiz.", cn: "请给我选一种适合我脸部皮肤的面霜。" }, { uz: "Hozir tirnoqlar uchun qaysi ranglar urfda?", cn: "现在做指甲流行什么颜色?" }, { uz: "Men sochimni kestirmoqchiman.", cn: "我想剪头发。" }, { uz: "Kaltaroq qilib kessangiz, iltimos.", cn: "请给我剪短一点。" }, { uz: "Mana bu yerlarini ozgina to'g'irlab qo'ysangiz bas.", cn: "把这儿稍微修剪一下就可以了。" }, { uz: "Men sochimni yuvdirmoqchi edim.", cn: "我想洗头发。" }, { uz: "U sochini bo'yatmoqchi edi.", cn: "她想染发。" }, { uz: "Qaysi rangga bo'yashni maslahat berasiz?", cn: "您建议一下该用哪种颜色?" }, { uz: "Sochlarimni ziyofatga mos tarzda turmaklab qo'ysangiz.", cn: "请把我的头发盘起来,做成适合参加宴会的发型。" }, { uz: "Nima deb o'ylaysiz, jingalak sochlar menga yarasharmikan?", cn: "您觉得的卷发适合我吗?" }, { uz: "Quruq sochlar uchun maskalaringiz bormi?", cn: "您有适合干燥发质的发膜吗?" }, { uz: "Bugun qiz o'rtog'mning tug'ilgan kuni, meni malikalardek yasantirib qo'ysangiz.", cn: "今天是我闺蜜的生日聚会,请把我打扮得像公主一样。" }, { uz: "Sizda manikyur xizmati bormi?", cn: "您这里有美甲服务吗?" }, { uz: "Manikyur qilish uchun bo'sh vaqtingiz bormi?", cn: "请问您有时间美甲吗?" }, { uz: "Men soqol va soch oldirmoqchiman.", cn: "我要刮胡子和剪发。" }, { uz: "Meni navbatingizga yozib qo'ysangiz.", cn: "请把我加入预约单里。" }, { uz: "Katta rahmat, menga juda yoqdi.", cn: "非常感谢,我很喜欢。" }, { uz: "Meni soch kestirish navbatga yozib qo'ysangiz.", cn: "请您帮我预约剪发。" }, { uz: "Soch bo'yash, kesish va turmaklash haqi jami qancha bo'ladi ?", cn: "请问染发、剪发和盘发一共多少钱?" }, { uz: "Bu rangdagi soch bo'yog'iga sochimni bo'yasam qancha vaqt turadi ?", cn: "这种颜色的染发剂能保持多久?" }, { uz: "Sochlarim to'kilishini oldini olish uchun qanday maslahat berasiz?", cn: "您对我掉发有什么建议吗?" }, { uz: "Uyda ham ko'proq soch maskalardan foydalanishingizni tavsiya qilaman.", cn: "我建议您在家常用发膜。" } ] },
+            { id: 20, title: "第二十篇：谈业务 (Kasb haqida)", icon: "🤝", sentences: [ { uz: "Oldingizga hamkorlik masalasida keldim.", cn: "我是来跟您谈合作事宜的。" }, { uz: "Sizga ... yuzasidan murojaat qilayapman.", cn: "我想向您申请......" }, { uz: "Sizga qanday yordam berishim mumkin?", cn: "我可以怎样帮您?" }, { uz: "Siz asosan qaysi yo'nalishda faoliyat olib borasiz?", cn: "您主要从事哪方面的工作?" }, { uz: "Bizning firma qurilish materiallari ishlab chiqaradi.", cn: "我们的工厂生产建筑材料。" }, { uz: "Bizga yaxshi biznes aloqalar kerak.", cn: "我们需要良好的商业合作关系。" }, { uz: "Biz sayohat agentliklari bilan keng hamkorlikni yo'lga qo'ymoqchimiz.", cn: "我们计划跟旅行社进行广泛的合作。" }, { uz: "Bu loyihamizning qisqacha mazmuni, marhamat tanishib chiqing.", cn: "这是我们工作规划的简要内容,请您看一下。" }, { uz: "Ushbu loyihaga qanday qaraysiz?", cn: "您怎么看这个计划?" }, { uz: "Siz bilan hamkorlik qilishdan mamnunman.", cn: "很高兴跟您合作。" }, { uz: "Sizning davlatingizda qanday biznes imkoniyatlar mavjud?", cn: "您的国家有哪些商机?" }, { uz: "Biz .... sohasida Xitoy bilan hamkorlik qilmoqchimiz.", cn: "我们想在......方面跟中国合作。" }, { uz: "Boshqa tovarlarni import va eksport qilishni ham ko'rib chiqishingiz mumkin, bu katalog.", cn: "也可以考虑其他商品的进出口,这是目录。" }, { uz: "Undan sizga bizning mahsulotimiz haqida ma'lumot berishini iltimos qilamiz.", cn: "请他给您介绍一下我们的产品。" }, { uz: "Bizning mahsulotlarimiz jahon bozorida juda yaxshi qabul qilindi (ommabop).", cn: "我们的产品在世界市场很受欢迎。" }, { uz: "Siz va sizning kompaniyangiz bilan tanishib chiqishga ijozat bersangiz.", cn: "请允许我们了解一下您和您的公司。" }, { uz: "Biz katta sarmoya kiritishni maqsad qilganmiz.", cn: "我们的目标就是吸引巨大的投资。" }, { uz: "Ushbu biznes loyiha tez kunlarda o'z samarasini berishiga ishonamiz.", cn: "我们相信这个商业计划很快能够产生效益。" }, { uz: "Foydaning teng yarmi sizga o'tkaziladi.", cn: "经济收益的一半会给您。" }, { uz: "Sizga darhol mahsulotlarimiz tannarxini taqdim etishimiz mumkin.", cn: "我们可以马上给您提供商品成本。" }, { uz: "Bizning takliflarimizga munosabatingiz qanday?", cn: "您怎么看我们的提议?" }, { uz: "Afsus, hozirgi vaqtda mening kompaniyam bunga qiziqmaydi.", cn: "很遗撼,目前我公司对此没有兴趣。" }, { uz: "Bizning kompaniyamiz mahsulot sifati va ajoyib mahoratini kafolatlaydigan ishlab chiqaruvchidir.", cn: "我们公司是制造厂商,能保证产品质量和做工精美。" }, { uz: "Mahsulotingiz xavfsizligini qanday bilamiz?", cn: "我们怎么知道您的商品是安全的?" }, { uz: "Biz xavfsizlik tekshiruvi natijalarini taqdim eta olamiz.", cn: "我们可以提供安全检验结果。" }, { uz: "Uch oy davomida sotishga harakat qilish mumkinmi?", cn: "能不能试销三个月?" }, { uz: "Rejalashtirilgan tovarni yetkazib berish sanasi shu oyning oxiri.", cn: "预定的发货日期在这个月底。" }, { uz: "Barcha takliflaringizni inobatga olaman.", cn: "我认可您的所有提议。" }, { uz: "Agar sizda biron bir savol bo'lsa, kompaniya kotibiga murojaat qilishingiz mumkin.", cn: "如果有什么问题,可以和公司秘书联系。" }, { uz: "Hamkorligimizdan ikki tomon ham foyda ko'rishiga aminman.", cn: "我相信我们的合作能够让双方受益。" } ] },
+            { id: 21, title: "第二十一篇：银行与邮局 (Bank)", icon: "🏦", sentences: [ { uz: "Sizga qanday bank xizmatidan foydalanmoqchisiz?", cn: "您需要办理什么银行业务?" }, { uz: "Bizda quyidagi bank xizmatlari mavjud: pul o'tkazmalari, valyuta almashtirish, foizli omonat xizmati, plastik kartochkalar xizmatlari.", cn: "我们的银行业务有:现金转账、外币兑换、带息存款、银行卡服务等。" }, { uz: "Menga valyuta almashtirish shaxobchasi qayerdaligini ko'rsatsangiz.", cn: "请给我指一下外币兑换处在哪个柜台。" }, { uz: "AQSH dollari kursi qancha?", cn: "美元的兑换率是多少?" }, { uz: "Men Pekin shahriga farzandimga pul jo'natmoqchiman.", cn: "我要给在北京的孩子汇款。" }, { uz: "Qaysi pul o'tkazmasi qulayroq?", cn: "哪一种汇款比较方便?" }, { uz: "Bizda Western Union, Oltin toj pul o'tkazmalari mavjud.", cn: "我们有西联汇款、金冠汇款。" }, { uz: "Pul o'tkazayotgan shaxsning hamda pul qabul qiluvchi shaxsning pasport nusxalarini bersangiz.", cn: "请给我提供汇款人和收款人的护照复印件。" }, { uz: "Plastik kartamdagi pulni naqd qilib olmoqchiman.", cn: "我要提取银行卡里的钱。" }, { uz: "Marhamat bu sizning to'lov chekingiz, to'lovingiz o'tkazildi.", cn: "请拿好您的缴费票据,您缴费成功。" }, { uz: "Pochta qayerda joylashgan?", cn: "请问邮局在哪儿?" }, { uz: "Pochtaga qanday yetib olishni aytolmaysizmi?", cn: "能告诉我怎样去邮局吗?" }, { uz: "Pochta qaysi kunlari soat nechadan nechagacha ishlaydi?", cn: "邮局在哪些天、什么时间营业?" }, { uz: "Dushanbadan shanbagacha ertalabki soat 8 dan kech soat 6 gacha ishlaymiz, yakshanba kuni yarim kun dam olamiz.", cn: "星期一到星期六早上8点到下午6点上班,星期天休息半天。" }, { uz: "Men xat jo'natmoqchiman. Xat qutasi qayerda ?", cn: "我想寄信,邮箱在哪儿?" }, { uz: "Men express-pochta orqali xat jo'natmoqchiman.", cn: "我想寄快件。" }, { uz: "Bizda aviapochta orqali xat jo'natish xizmati ham bor.", cn: "我们还有航空快件服务。" }, { uz: "Sizning yukingiz kerakli vazndan ortiq chiqdi.", cn: "您的货物(包裹)超重了。" }, { uz: "1 kg yuk jo'natish qancha turadi?", cn: "寄一公斤的包裹需要多少钱?" }, { uz: "Menga shu posilkani o'lchashga yordamlashib yuboring.", cn: "请帮我称一下包裹。" }, { uz: "Men Pekinga posilka jo'natmoqchiman.", cn: "我要往北京寄包裹。" }, { uz: "Mening posilkam necha kunda yetib boradi?", cn: "我的包裹要几天能送到?" }, { uz: "Jo'natishning eng tez usuli qaysi?", cn: "哪一种方式寄件最快?" }, { uz: "Iltmos, mening jo'natmamni iloji boricha tezroq yetkazsangiz.", cn: "请想办法尽快送一下我的邮件。" }, { uz: "Shahar pochta indeksi necha?", cn: "城市的邮政编码是多少?" }, { uz: "Men bu shaharning pochta indeksini bilmayman.", cn: "我不知道这个城市的邮政编码。" }, { uz: "Menga formani to'ldirishga yordam bera olasizmi?", cn: "您能帮我填一下这个表格吗?" }, { uz: "Xat uchun konvert qayerdan sotib olsam bo'ladi?", cn: "我在哪儿买信封?" }, { uz: "Iltimos, shu manzilga jo'natsangiz.", cn: "请邮寄到那个地址。" }, { uz: "Qabul qiluvchining ism-familiya va telefon raqamini bu yerga yozing.", cn: "请在这里写上收件人的姓名和电话号码。" } ] },
+            { id: 22, title: "第二十二篇：接受与拒绝 (Rozi bo'lmoq)", icon: "👍", sentences: [ { uz: "Rozimisiz?", cn: "您满意吗?(您愿意吗?)" }, { uz: "Fikringiz menga yoqdi. Mayli, kelishdik.", cn: "我喜欢您的想法。那,我们就这样说定了。" }, { uz: "Taklifingizga roziman.", cn: "我愿意接受您的建议。" }, { uz: "Men taklifingizni o'ylab ko'rdim, menga ma'qul.", cn: "我考虑了您的建议,我同意。" }, { uz: "Hammasi siz istagandek bo'ladi.", cn: "所有的事情如您所愿。" }, { uz: "Ayni muddao! Fikringizga qo'shilaman.", cn: "正是这个意思!我同意您的意见。" }, { uz: "Men qarshi emasman, qaroringizni qo'llab-quvvatlayman.", cn: "我不反对,我支持您的决定。" }, { uz: "Fikrimiz bir joydan chiqdi. Hamkorlikka juda rozimiz.", cn: "我们的想法一致,我们对合作很满意。" }, { uz: "Albatta, siz aytganingizdek qilamiz.", cn: "当然,我们按照您说的做。" }, { uz: "Ortiqcha gap-so'zga hojat yo'q, men siz tarafman.", cn: "不必多说,我支持您。" }, { uz: "Yo'q, kelisha olmadik.", cn: "不,我们没有谈妥。" }, { uz: "Men rozi emasman.", cn: "我不接受。" }, { uz: "Men unday o'ylamayman.", cn: "我不那么想。" }, { uz: "Afsuski, fikringiz menga ma'qul emas.", cn: "很遗憾,我不同意您的提议。" }, { uz: "Men o'ylab ko'rib, keyinroq siz bilan bog'lanaman.", cn: "我考虑一下,以后再跟您联系。" }, { uz: "Bunday bo'lishi mumkin emas.", cn: "这样做是不可能的。" }, { uz: "Ma'zur tutasiz, men boshqa fikrdaman.", cn: "请谅解,我有不同的看法。" }, { uz: "Baxtga qarshi, hammasi siz o'ylaganingizdek emas.", cn: "可惜,所有的事情跟您想的不一样。" }, { uz: "Biz taklifingizni yana bir bor ko'rib chiqamiz.", cn: "我们会再看看您的提议。" }, { uz: "Kelisha olmadik, deb qo'rqaman.", cn: "恐怕,我们没有谈妥。" }, { uz: "Sizni ranjitishni istamasdim, ammo men bunga qarshiman.", cn: "我不想让您失望,但是我反对。" }, { uz: "Rahmat, kerak emas.", cn: "谢谢,不需要。" }, { uz: "Qaroringiz meni qoniqtirmadi.", cn: "您的决定让我不满意。" }, { uz: "Siz bilan hamkorlik o'rnatishga erisha olmadik.", cn: "我们没能与您建立合作关系。" }, { uz: "Kechirasiz, taklifingizni rad etishga majburman.", cn: "对不起,我得拒绝您的提议。" }, { uz: "Bu janob juda dolzarb masalani ko'tardilar.", cn: "这位先生提出了很现实的问题。" }, { uz: "Bu masalani hal qilishda sizning maslahatingiz juda zarur.", cn: "您的建议对解决这个问题非常重要。" }, { uz: "Ming bor uzr, bu masalada fikrimiz bir xil emas.", cn: "很抱歉,我们对这个问题的看法并不相同。" }, { uz: "Men sizning taklifingizni mamnuniyat bilan qo'llab-quvvatlayman.", cn: "我很乐意支持您的建议。" }, { uz: "O'ylaymanki bizning munokaralarimiz samarali natijalar beradi.", cn: "我认为我们的讨论富有成果。" } ] },
+            { id: 23, title: "第二十三篇：求助 (Yordam so'ramoq)", icon: "🆘", sentences: [ { uz: "Senga bir iltimosim bor edi.", cn: "我对你有一个请求。" }, { uz: "Qulog'im senda, qanday iltimosing bor?", cn: "我听着呢,你有什么请求?" }, { uz: "Menga yordaming kerak.", cn: "我需要你的帮助。" }, { uz: "Qo'limdan kelsa, albatta yordam berishga tayyorman.", cn: "只要是我能做到的,我当然会尽力帮助你。" }, { uz: "Menga biroz qarz berib tura olasizmi?", cn: "您能借给我一些钱吗?" }, { uz: "Sizni yana bir bor ovvora qilishga majburman.", cn: "我还得再麻烦您一次。" }, { uz: "Iltimos, yordamingizni ayamasangiz.", cn: "请您一定要帮助我。" }, { uz: "Boshimga og'ir tashvish tushdi, yordamingizga muhtojman.", cn: "我遇到了很大的困难,需要您的帮助。" }, { uz: "Mendan sizga qanday yordam kerak?", cn: "我能帮您做什么?" }, { uz: "Do'st kulfatda bilinadi, siz eng yaxshi do'stsiz.", cn: "患难见真情,您真是我的好朋友。" }, { uz: "Allo, bu politsiyami?", cn: "您好!这是警察局吗?" }, { uz: "Men militsiyaga shikoyat arizasi bermoqchiman.", cn: "我要报警。" }, { uz: "Siz nimadan shikoyat qilmoqchisiz?", cn: "您因为什么事情报警?" }, { uz: "U tez-tez militsiyaga shikoyat qilib turadi.", cn: "他常常向警察局报案。" }, { uz: "Agarda boshingizga og'ir musibat tushsa, zudlik bilan militsiyaga bo'linmasi bilan bog'laning.", cn: "如果你遇到严重的不幸事件,要马上跟警察联系。" }, { uz: "Iltimos, menga yo'lni ko'rsatib yuborsangiz.", cn: "麻烦您给我指路。" }, { uz: "Mening telefonimni o'g'irlashdi, iltimos yordam bering.", cn: "我的电话被偷了,请帮助我。" }, { uz: "Favqulodda vaziyatda, istalgan militsiya punktiga murojaat qilishingiz mumkin.", cn: "在特殊情况下,您可以求助相关的警察站。" }, { uz: "Sizning barcha haq-huquqlaringiz qonun himoyasi ostida.", cn: "您的所有权利都受到法律保护。" }, { uz: "Men shikoyat arizasi to'ldirmoqchiman.", cn: "我要填写投诉申报表。" }, { uz: "O'g'irlangan buyumlarimni topishga yordam bersangiz.", cn: "请您帮助我找到丢失的物品。" }, { uz: "Men yashirin kameralarni ko'rishni istar edim.", cn: "我想看看隐形摄像机录下的资料。" }, { uz: "Bu masala bo'yicha shahar Ichki Ishlar bo'limiga murojaat qiling.", cn: "这个问题您需要向市内务处提出申请。" }, { uz: "Kechirasiz, militsiya xodimlarini qayerdan topsam bo'ladi?", cn: "您好!我在哪里能找到警察?" }, { uz: "Bajon-u dil, qo'limdan kelganicha yordam beraman.", cn: "我会尽力帮助你。" }, { uz: "Men adashib qoldim, iltimos shu manzilga eltib qo'ying.", cn: "我迷路了,请您把我送到这个地址。" }, { uz: "Mendan qanday yordam istaysiz?", cn: "您需要我做什么?" }, { uz: "Iltimos, shu hujjatlarni ko'rib bersangiz.", cn: "麻烦您帮我看看这些文件。" }, { uz: "Beminnat yordamingiz uchun tashakkur!", cn: "感谢您无私的帮助。" }, { uz: "Arzimaydi, vazifamiz.", cn: "不客气,这是我们的职责。" } ] },
+            { id: 24, title: "第二十四篇：乘车 (Transport)", icon: "🚌", sentences: [ { uz: "Kechirasiz, sizdan yo'lni so'rasam mumkinmi?", cn: "您好?可以向您问路吗?" }, { uz: "U yergacha qancha yurishim kerak?", cn: "到那儿我得走多远?" }, { uz: "Shu yerdan 4-avtobusga o'tirib, ikki bekatdan so'ng tushib qoling.", cn: "从那儿乘坐4路巴士,两站后下车。" }, { uz: "Birinchi chorrahadan o'ngga qayriling.", cn: "在第一个路口向右拐。" }, { uz: "Kechirasiz, men ham bu yerlarni yaxshi bilmayman.", cn: "对不起,我也不太熟悉这里。" }, { uz: "Bu yaqin orada taksi bekati bormi? Qanday yetib olsam bo'ladi?", cn: "这附近有出租车站吗?我怎么去呢?" }, { uz: "Aytolmaysizmi, bankomat qayerda? Pul olishim kerak.", cn: "请问,取款机在哪儿?我得取钱。" }, { uz: "Qayerga ketyapsiz?", cn: "您去哪儿?" }, { uz: "Bu men boradigan joy manzili, men qanday transportga o'tirishni bilmayapman.", cn: "这是我要去的地址,我不知道怎么乘车?" }, { uz: "Siz avval 15-avtobusga o'tirasiz, XX bekatga yetganda tushib, 11-avtobusga chiqasiz, XX bekanga yetib borasiz.", cn: "您先乘15路车,在XX站下车,再转11路车,到XX站就到了。" }, { uz: "Bu atrofda metro bekati bormi?", cn: "这附近有地铁站吗?" }, { uz: "Metroga qanday borsam bo'ladi?", cn: "我怎么去地铁站?" }, { uz: "Taksiga o'tirib, eng yaqin metro bekatiga eltib qo'yishini so'rang.", cn: "您可以乘坐出租车,让他送您去最近的地铁站。" }, { uz: "Unchalik uzoq emas, ana u oq binoni ko'ryapsizmi?", cn: "没有那么远,看到那栋白色的楼了吗?" }, { uz: "Kechirasiz, Xitoy elchixonasiga borish uchun qayerdan metroga o'tirishim kerak?", cn: "请问,去中国大使馆我需要在哪里乘坐地铁?" }, { uz: "Men u yerga borib ko'rdim, menga boshqa joyga kelib qolganligimni aytishdi.", cn: "我去过那儿,有人说我走错地方了。" }, { uz: "Yaqin orada yoqilg'i quyish shahobchasi bormi?", cn: "这儿附近有加油站吗?" }, { uz: "Shu yo'l bilan to'g'riga yuring, yo'l chetida ko'zingiz tushadi.", cn: "沿着那条路直走,在路边您就可以看到了。" }, { uz: "Vokzalga qanday borishni tushuntira olasizmi?", cn: "能告诉我怎么去站台吗?" }, { uz: "Kechirasiz, shu xaritadan XX ni qayerda ekanligini ko'rsata olasizmi?", cn: "请问,能在这个地图上指给我一下XX在哪儿吗?" }, { uz: "Qani bir ko'raychi, mana bu yerda.", cn: "我看看,在这儿。" }, { uz: "Men bu joyda yangiman, yo'l ko'rsatib yuborolmaysizmi?", cn: "我初来乍到,能给我指一下路吗?" }, { uz: "Metro bekati shu yerdan 200 qadamcha narida.", cn: "地铁站离这里大概200步。" }, { uz: "Orqaga qaytib katta yo'lga chiqib oling, o'sha yerdan metroga o'tiring.", cn: "您先往回走到大路,然后乘坐地铁。" }, { uz: "Metro kirish qismidagi militsiya xodimidan so'rab ko'ring.", cn: "您问一下地铁口的工作人员。" }, { uz: "Yandex xaritasini yuklab oling, sizga juda asqatadi.", cn: "下载Yandex地图,对您一定有帮助。" }, { uz: "Menga bir dona Toshkent metrosi xaritasi kerak.", cn: "我需要一张塔什干的地铁地图。" }, { uz: "Iltimos, menga metro biletini qanday sotib olishni aytsangiz.", cn: "请告诉怎么购买地铁票?" }, { uz: "Manzilni yana bir bor tushuntirsangiz.", cn: "请再给我说一下地址。" }, { uz: "Men XX ga borishim kerak, shu yerda tushib qolsam bo'ladimi?", cn: "我要去XX,可以在这里下车吗?" } ] },
+            { id: 25, title: "第二十五篇：祝贺与祝愿 (Tabriklash)", icon: "🎉", sentences: [ { uz: "Tabriklayman!", cn: "祝贺!" }, { uz: "Tug'ilgan kuningiz muborak bo'lsin!", cn: "祝您生日快乐!" }, { uz: "G'alaba muborak bo'lsin!", cn: "祝贺您成功!" }, { uz: "Yangi yilingiz qutlug' bo'lsin!", cn: "祝您新年快乐!" }, { uz: "Bayramingiz qutlug' bo'lsin!", cn: "祝您节日快乐!" }, { uz: "Siz uchun judayam xursandman!", cn: "我真为您高兴!" }, { uz: "Farzand muborak bo'lsin, rohatini ko'ring.", cn: "祝贺您喜得贵子,祝孩子将来孝顺长辈。" }, { uz: "Suhbatdan muvaffaqiyatli o'tganingiz bilan tabriklayman!", cn: "祝贺您会谈取得成功!" }, { uz: "Ishga qabul qilinganingiz bilan tabriklayman.", cn: "祝贺您应聘成功。" }, { uz: "Rahmat, birgalikda bo'lsin. Boshim ko'kka yetdi.", cn: "谢谢,同喜同乐!我特别开心。" }, { uz: "Uzoq umr ko'ring.", cn: "祝您长寿!" }, { uz: "Sizga baxt va uzoq umr tilayman.", cn: "祝您幸福长寿!" }, { uz: "Omad yor bo'lsin!", cn: "祝您好运相伴!" }, { uz: "Hamisha kulib yuring!", cn: "祝您笑口常开!" }, { uz: "Barcha orzu va istaklaringiz amalga oshishiga tilakdoshman.", cn: "祝您万事如意!" }, { uz: "Yangi yilda yangi muvaffaqiyatlar tilayman.", cn: "祝您在新的一年获得新的成功!" }, { uz: "Ushbu qutlug' kunda sizni chin qalbimdan muborakbod etaman.", cn: "在这快乐的日子里,真心祝福您!" }, { uz: "Sayohatingiz maroqli o'tsin!", cn: "祝您旅途愉快!" }, { uz: "Oq yo'l!", cn: "一路平安!" }, { uz: "Sizga yoqimli parvoz tilaymiz.", cn: "祝您一路顺风!" }, { uz: "Tezroq oyoqqa turishingizni istab qolaman.", cn: "祝您早日康复。" }, { uz: "Hamisha sog'-salomat bo'ling.", cn: "祝您安康!" }, { uz: "Yurtimiz tinch, osmonimiz musaffo bo'lsin.", cn: "愿我们的家乡安宁,风调雨顺!" }, { uz: "Samimiy tilaklaringiz uchun tashakkur.", cn: "感谢您真挚的祝福。" }, { uz: "E'tiboringizdan boshim osmonga yetdi.", cn: "非常感谢您的关心,我感到非常荣幸!" }, { uz: "G'amxo'rligingiz uchun katta rahmat!", cn: "非常感谢您的关照。" }, { uz: "O'zingizni ehtiyot qiling!", cn: "照顾好自己!" }, { uz: "Iltimos, ehtiyot bo'ling", cn: "请多加保重。" }, { uz: "Hamisha ishingiz baroridan kelsin!", cn: "愿您的事业永远成功!" }, { uz: "Iltimos, aloqada bo'ling.", cn: "请您保持联系!" } ] }
+        ];
+
+        // ----------------------------------------------------------------------
+        // 子组件
+        // ----------------------------------------------------------------------
+        const AudioWaveform = ({ isPlaying }) => (
+            <svg width="40" height="20" viewBox="0 0 40 20" className="ml-2">
+                <g fill="#10B981">
+                    {[...Array(5)].map((_, i) => (
+                        <rect 
+                            key={i} x={i * 8} y="0" width="4" height="20" rx="2" 
+                            className={`origin-bottom transform transition-all duration-100 ${isPlaying ? "animate-pulse" : "h-1 y-[18px]"}`}
+                            style={{ animationDuration: `${0.4 + i * 0.1}s`, height: isPlaying ? `${Math.random() * 100}%` : "4px" }}
+                        >
+                            {isPlaying && <animate attributeName="height" values="4; 18; 8; 20; 4" dur={`${0.4 + i * 0.15}s`} repeatCount="indefinite" />}
+                        </rect>
+                    ))}
+                </g>
+            </svg>
+        );
+
+        const LearningPathMap = ({ lessons, activeId, onSelect }) => {
+            const nodeRadius = 25; const gap = 100; const startX = 50; const startY = 60;
+            const svgWidth = lessons.length * gap + 100;
+            const containerRef = useRef(null);
+
+            useEffect(() => {
+                if (containerRef.current) {
+                    const activeIndex = lessons.findIndex(l => l.id === activeId);
+                    if (activeIndex >= 0) {
+                        const scrollAmount = activeIndex * gap + startX - containerRef.current.clientWidth / 2;
+                        containerRef.current.scrollTo({ left: Math.max(0, scrollAmount), behavior: 'smooth' });
+                    }
+                }
+            }, [activeId, lessons]);
+
+            return (
+                <div ref={containerRef} className="w-full overflow-x-auto p-2 md:p-4 bg-slate-50 border-b border-slate-200 mb-0 custom-scrollbar scroll-smooth">
+                    <div className="flex justify-between items-center px-2 mb-2">
+                        <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider">学习路线图</h3>
+                        <span className="text-xs text-slate-400">左右滑动切换</span>
+                    </div>
+                    <svg width={svgWidth} height="100" className="min-w-max">
+                        <path d={`M ${startX} ${startY - 10} L ${startX + (lessons.length - 1) * gap} ${startY - 10}`} stroke="#CBD5E1" strokeWidth="4" strokeLinecap="round" strokeDasharray="8 4"/>
+                        {lessons.map((lesson, index) => {
+                            const cx = startX + index * gap; const cy = startY - 10; const isActive = activeId === lesson.id;
+                            return (
+                                <g key={lesson.id} onClick={() => onSelect(lesson.id)} className="cursor-pointer hover:opacity-80 transition-opacity">
+                                    {isActive && <circle cx={cx} cy={cy} r={nodeRadius + 6} fill="#10B981" opacity="0.2"><animate attributeName="r" values={`${nodeRadius+4};${nodeRadius+8};${nodeRadius+4}`} dur="2s" repeatCount="indefinite" /></circle>}
+                                    <circle cx={cx} cy={cy} r={nodeRadius} fill={isActive ? "#10B981" : "#FFFFFF"} stroke={isActive ? "#059669" : "#94A3B8"} strokeWidth="3" className="transition-colors duration-300"/>
+                                    <text x={cx} y={cy + 6} textAnchor="middle" fontSize="20" className="select-none pointer-events-none">{lesson.icon}</text>
+                                    <text x={cx} y={cy + 40} textAnchor="middle" fontSize="11" fontWeight={isActive ? "bold" : "normal"} fill={isActive ? "#059669" : "#64748B"}>第{lesson.id}篇</text>
+                                </g>
+                            );
+                        })}
+                    </svg>
+                </div>
+            );
+        };
+
+        const SettingsModal = ({ isOpen, onClose, apiKey, setApiKey }) => {
+            if (!isOpen) return null;
+            return (
+                <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+                    <div className="bg-white rounded-2xl w-full max-w-sm p-6 shadow-xl">
+                        <h3 className="text-lg font-bold mb-4">应用设置</h3>
+                        <label className="block text-sm font-medium text-slate-700 mb-2">Gemini API Key (可选)</label>
+                        <p className="text-xs text-slate-500 mb-2">输入 Key 可启用高质量 AI 真人语音。留空则使用设备自带语音。</p>
+                        <input 
+                            type="password" 
+                            value={apiKey} 
+                            onChange={(e) => setApiKey(e.target.value)}
+                            placeholder="在此粘贴 API Key"
+                            className="w-full border border-slate-300 rounded-lg p-3 text-sm focus:ring-2 focus:ring-green-500 outline-none mb-6"
+                        />
+                        <button onClick={onClose} className="w-full bg-green-600 text-white font-bold py-3 rounded-lg hover:bg-green-700 transition-colors">
+                            保存并关闭
+                        </button>
+                    </div>
+                </div>
+            );
+        };
+
+        // ----------------------------------------------------------------------
+        // 主应用组件
+        // ----------------------------------------------------------------------
+        function UzbekLearningApp() {
+            const [activeLessonId, setActiveLessonId] = useState(1);
+            const [showTranslation, setShowTranslation] = useState(true);
+            const [playingIndex, setPlayingIndex] = useState(null);
+            const [loadingIndex, setLoadingIndex] = useState(null);
+            const [searchTerm, setSearchTerm] = useState("");
+            const [audioCache, setAudioCache] = useState({});
+            const [apiKey, setApiKey] = useState(localStorage.getItem('uzbek_app_api_key') || "");
+            const [showSettings, setShowSettings] = useState(false);
+            const audioRef = useRef(null);
+            
+            const activeLesson = LESSON_DATA.find(l => l.id === activeLessonId) || LESSON_DATA[0];
+
+            useEffect(() => {
+                localStorage.setItem('uzbek_app_api_key', apiKey);
+            }, [apiKey]);
+
+            const nextLesson = () => {
+                if (activeLessonId < LESSON_DATA.length) setActiveLessonId(prev => prev + 1);
+            };
+            const prevLesson = () => {
+                if (activeLessonId > 1) setActiveLessonId(prev => prev - 1);
+            };
+
+            const fallbackSpeak = (text, index) => {
+                const utterance = new SpeechSynthesisUtterance(text);
+                // 尝试多种可能的语言代码，增强兼容性
+                utterance.lang = 'uz-UZ'; 
+                utterance.rate = 0.85; // 稍微放慢语速
+                
+                // 如果没有找到乌兹别克语，可能会回退到默认，这取决于浏览器
+                setPlayingIndex(index);
+                utterance.onend = () => setPlayingIndex(null);
+                utterance.onerror = () => setPlayingIndex(null);
+                window.speechSynthesis.speak(utterance);
+            };
+
+            const speak = async (text, index) => {
+                if (audioRef.current) {
+                    audioRef.current.pause();
+                    audioRef.current = null;
+                    setPlayingIndex(null);
+                }
+
+                // 如果有缓存，直接播放
+                if (audioCache[text]) {
+                    playAudio(audioCache[text], index);
+                    return;
+                }
+
+                // 如果没有 API Key，直接使用浏览器语音
+                if (!apiKey) {
+                    fallbackSpeak(text, index);
+                    return;
+                }
+
+                setLoadingIndex(index);
+
+                try {
+                    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            contents: [{ parts: [{ text: text }] }],
+                            generationConfig: {
+                                responseModalities: ["AUDIO"],
+                                speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Kore" } } }
+                            }
+                        })
+                    });
+
+                    if (!response.ok) throw new Error('API Request Failed');
+
+                    const result = await response.json();
+                    const pcmBase64 = result.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
+                    
+                    if (!pcmBase64) throw new Error('No audio data received');
+                    
+                    const pcmData = base64ToArrayBuffer(pcmBase64);
+                    const wavBlob = pcmToWav(pcmData);
+                    const audioUrl = URL.createObjectURL(wavBlob);
+
+                    setAudioCache(prev => ({ ...prev, [text]: audioUrl }));
+                    playAudio(audioUrl, index);
+
+                } catch (error) {
+                    console.warn('AI 语音生成失败，切换至本地语音:', error);
+                    fallbackSpeak(text, index);
+                } finally {
+                    setLoadingIndex(null);
+                }
+            };
+
+            const playAudio = (url, index) => {
+                const audio = new Audio(url);
+                audioRef.current = audio;
+                setPlayingIndex(index);
+                audio.play().catch(e => {
+                    console.error("Audio play error", e);
+                    setPlayingIndex(null);
+                });
+                audio.onended = () => {
+                    setPlayingIndex(null);
+                    audioRef.current = null;
+                };
+            };
+
+            const filteredSentences = activeLesson.sentences.filter(
+                s => s.uz.toLowerCase().includes(searchTerm.toLowerCase()) || s.cn.includes(searchTerm)
+            );
+
+            return (
+                <div className="h-full bg-slate-50 font-sans text-slate-800 flex flex-col overflow-hidden relative">
+                    <SettingsModal isOpen={showSettings} onClose={() => setShowSettings(false)} apiKey={apiKey} setApiKey={setApiKey} />
+
+                    {/* 顶部标题栏 */}
+                    <div className="bg-gradient-to-r from-green-600 to-teal-600 px-4 py-3 text-white flex justify-between items-center shrink-0 shadow-md z-10">
+                        <div className="flex items-center gap-2 overflow-hidden">
+                            <BookOpen className="w-6 h-6 shrink-0" />
+                            <div className="flex flex-col min-w-0">
+                                <h1 className="text-lg font-bold truncate">乌兹别克语口语速成</h1>
+                                <div className="flex items-center text-xs opacity-90 truncate gap-1.5">
+                                    <span>交互式学习助手</span>
+                                    <span className="opacity-60">|</span>
+                                    <span>Dilfuza老师</span>
+                                    <span className="opacity-60">|</span>
+                                    <div className="flex items-center gap-1">
+                                        <span>小红书号：410803917</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <button onClick={() => setShowSettings(true)} className="p-2 bg-white/20 rounded-full active:bg-white/30 transition-colors">
+                            <Settings className="w-5 h-5" />
+                        </button>
+                    </div>
+
+                    {/* 学习路径导航 */}
+                    <div className="shrink-0 bg-white z-0">
+                        <LearningPathMap lessons={LESSON_DATA} activeId={activeLessonId} onSelect={setActiveLessonId} />
+                    </div>
+
+                    {/* 核心内容区域 */}
+                    <div className="flex-grow overflow-y-auto custom-scrollbar p-3 pb-24">
+                        <div className="mb-4 space-y-3">
+                            <div className="flex justify-between items-end">
+                                <h2 className="text-lg font-bold text-gray-800 flex items-center gap-2 max-w-[70%]">
+                                    <span className="text-2xl">{activeLesson.icon}</span>
+                                    <span className="truncate">{activeLesson.title.split('(')[0]}</span>
+                                </h2>
+                                <span className="text-xs text-slate-400 mb-1">{activeLesson.sentences.length} 句对话</span>
+                            </div>
+                            
+                            <div className="relative">
+                                <div className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400">
+                                    <Search width="16" height="16" />
+                                </div>
+                                <input 
+                                    type="text" 
+                                    placeholder="搜索本章句子..." 
+                                    value={searchTerm} 
+                                    onChange={(e) => setSearchTerm(e.target.value)}
+                                    className="w-full pl-9 pr-4 py-3 bg-white border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-green-500 outline-none shadow-sm" 
+                                />
+                            </div>
+                        </div>
+
+                        <div className="space-y-3">
+                            {filteredSentences.length > 0 ? (
+                                filteredSentences.map((item, index) => {
+                                    const isPlaying = playingIndex === index;
+                                    const isLoading = loadingIndex === index;
+                                    return (
+                                        <div key={index} onClick={() => !isLoading && speak(item.uz, index)}
+                                            className={`relative p-4 rounded-xl border transition-all cursor-pointer active:scale-[0.98] duration-200 ${isPlaying ? "border-green-500 bg-green-50 shadow-md ring-1 ring-green-200" : "border-slate-100 bg-white shadow-sm hover:border-green-300"}`}
+                                        >
+                                            <div className="absolute top-4 right-4 text-green-600 flex items-center bg-white/50 rounded-full p-1">
+                                                {isLoading ? <span className="animate-spin"><Loader2 width="20" height="20" /></span> : isPlaying ? <AudioWaveform isPlaying={true} /> : <Volume2 width="20" height="20" className="opacity-40" />}
+                                            </div>
+                                            <span className="inline-block text-[10px] font-bold text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded mb-1">{index + 1}</span>
+                                            <div className="pr-8">
+                                                <p className="text-lg font-semibold text-slate-800 mb-2 leading-snug">{item.uz}</p>
+                                                <div className={`text-slate-500 text-sm md:text-base border-t border-slate-100 pt-2 mt-1 transition-all duration-300 ease-in-out ${showTranslation ? "opacity-100 blur-0" : "opacity-0 blur-md select-none"}`}>{item.cn}</div>
+                                            </div>
+                                        </div>
+                                    );
+                                })
+                            ) : (
+                                <div className="text-center py-10 text-slate-400 flex flex-col items-center">
+                                    <Search width="32" height="32" className="mb-2 opacity-20" />
+                                    <p>未找到匹配的句子</p>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+
+                    {/* 底部固定操作栏 */}
+                    <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 p-3 pb-safe z-50 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)]">
+                        <div className="flex justify-between items-center max-w-4xl mx-auto gap-3">
+                            <button onClick={prevLesson} disabled={activeLessonId === 1} className="flex-1 flex flex-col items-center justify-center p-2 rounded-lg active:bg-slate-100 disabled:opacity-30 transition-colors">
+                                <ChevronLeft className="text-slate-600" width="24" height="24" />
+                                <span className="text-[10px] text-slate-500 font-medium">上一章</span>
+                            </button>
+                            <button onClick={() => setShowTranslation(!showTranslation)} className={`flex-[2] flex items-center justify-center gap-2 h-12 rounded-full font-bold text-sm shadow-md transition-all active:scale-95 ${showTranslation ? "bg-slate-100 text-slate-700 border border-slate-300" : "bg-green-600 text-white"}`}>
+                                {showTranslation ? <EyeOff width="18" height="18" /> : <Eye width="18" height="18" />}
+                                {showTranslation ? "隐藏中文" : "显示中文"}
+                            </button>
+                            <button onClick={nextLesson} disabled={activeLessonId === LESSON_DATA.length} className="flex-1 flex flex-col items-center justify-center p-2 rounded-lg active:bg-slate-100 disabled:opacity-30 transition-colors">
+                                <ChevronRight className="text-slate-600" width="24" height="24" />
+                                <span className="text-[10px] text-slate-500 font-medium">下一章</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<UzbekLearningApp />);
+    </script>
+</body>
+</html>
