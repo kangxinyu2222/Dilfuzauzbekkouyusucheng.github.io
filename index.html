@@ -231,7 +231,12 @@
         function UzbekLearningApp() {
             const [activeLessonId, setActiveLessonId] = useState(1);
             const [showTranslation, setShowTranslation] = useState(true);
-            const [showUzbek, setShowUzbek] = useState(true); // 新增：控制乌兹别克语显示状态
+            const [showUzbek, setShowUzbek] = useState(true); 
+            
+            // 新增：用于存储个别反转显示状态的句子索引
+            const [uzbekOverrides, setUzbekOverrides] = useState(new Set());
+            const [cnOverrides, setCnOverrides] = useState(new Set());
+
             const [playingIndex, setPlayingIndex] = useState(null);
             const [loadingIndex, setLoadingIndex] = useState(null);
             const [searchTerm, setSearchTerm] = useState("");
@@ -246,11 +251,45 @@
                 localStorage.setItem('uzbek_app_api_key', apiKey);
             }, [apiKey]);
 
+            // 切换章节时重置个别覆盖状态
+            useEffect(() => {
+                setUzbekOverrides(new Set());
+                setCnOverrides(new Set());
+            }, [activeLessonId]);
+
             const nextLesson = () => {
                 if (activeLessonId < LESSON_DATA.length) setActiveLessonId(prev => prev + 1);
             };
             const prevLesson = () => {
                 if (activeLessonId > 1) setActiveLessonId(prev => prev - 1);
+            };
+
+            // 处理全局切换：点击全局按钮时，重置所有个别覆盖状态，确保统一
+            const handleGlobalUzbekToggle = () => {
+                setShowUzbek(!showUzbek);
+                setUzbekOverrides(new Set());
+            };
+
+            const handleGlobalCnToggle = () => {
+                setShowTranslation(!showTranslation);
+                setCnOverrides(new Set());
+            };
+
+            // 处理逐句切换
+            const toggleSingleUzbek = (e, index) => {
+                e.stopPropagation(); // 防止触发整行朗读
+                const newSet = new Set(uzbekOverrides);
+                if (newSet.has(index)) newSet.delete(index);
+                else newSet.add(index);
+                setUzbekOverrides(newSet);
+            };
+
+            const toggleSingleCn = (e, index) => {
+                e.stopPropagation();
+                const newSet = new Set(cnOverrides);
+                if (newSet.has(index)) newSet.delete(index);
+                else newSet.add(index);
+                setCnOverrides(newSet);
             };
 
             const fallbackSpeak = (text, index) => {
@@ -401,22 +440,49 @@
                                 filteredSentences.map((item, index) => {
                                     const isPlaying = playingIndex === index;
                                     const isLoading = loadingIndex === index;
+                                    
+                                    // 计算当前句子的实际可见性：全局状态 XOR 个别覆盖状态
+                                    // 如果 showUzbek 为 true，overrides 包含 index 则隐藏 (true XOR true = false)
+                                    // 如果 showUzbek 为 true，overrides 不含 index 则显示 (true XOR false = true)
+                                    // 如果 showUzbek 为 false，overrides 包含 index 则显示 (false XOR true = true)
+                                    const isUzbekVisible = showUzbek !== uzbekOverrides.has(index);
+                                    const isCnVisible = showTranslation !== cnOverrides.has(index);
+
                                     return (
                                         <div key={index} onClick={() => !isLoading && speak(item.uz, index)}
                                             className={`relative p-4 rounded-xl border transition-all cursor-pointer active:scale-[0.98] duration-200 ${isPlaying ? "border-green-500 bg-green-50 shadow-md ring-1 ring-green-200" : "border-slate-100 bg-white shadow-sm hover:border-green-300"}`}
                                         >
-                                            <div className="absolute top-4 right-4 text-green-600 flex items-center bg-white/50 rounded-full p-1">
+                                            <div className="absolute top-4 right-3 text-green-600 flex items-center bg-white/50 rounded-full p-1 z-10">
                                                 {isLoading ? <span className="animate-spin"><Loader2 width="20" height="20" /></span> : isPlaying ? <AudioWaveform isPlaying={true} /> : <Volume2 width="20" height="20" className="opacity-40" />}
                                             </div>
+                                            
                                             <span className="inline-block text-[10px] font-bold text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded mb-1">{index + 1}</span>
+                                            
                                             <div className="pr-8">
-                                                {/* 乌兹别克语部分：增加显示/隐藏控制 */}
-                                                <p className={`text-lg font-semibold text-slate-800 mb-2 leading-snug transition-all duration-300 ease-in-out ${showUzbek ? "opacity-100 blur-0" : "opacity-0 blur-md select-none"}`}>
-                                                    {item.uz}
-                                                </p>
-                                                {/* 中文部分：保持原有显示/隐藏控制 */}
-                                                <div className={`text-slate-500 text-sm md:text-base border-t border-slate-100 pt-2 mt-1 transition-all duration-300 ease-in-out ${showTranslation ? "opacity-100 blur-0" : "opacity-0 blur-md select-none"}`}>
-                                                    {item.cn}
+                                                {/* 乌兹别克语行 */}
+                                                <div className="flex justify-between items-start gap-2 mb-2">
+                                                    <p className={`text-lg font-semibold text-slate-800 leading-snug transition-all duration-300 ease-in-out flex-grow ${isUzbekVisible ? "opacity-100 blur-0" : "opacity-0 blur-md select-none"}`}>
+                                                        {item.uz}
+                                                    </p>
+                                                    <button 
+                                                        onClick={(e) => toggleSingleUzbek(e, index)}
+                                                        className={`shrink-0 p-1 rounded-full transition-colors ${isUzbekVisible ? "text-slate-300 hover:text-blue-500 hover:bg-blue-50" : "text-blue-500 bg-blue-50"}`}
+                                                    >
+                                                        {isUzbekVisible ? <EyeOff width="14" height="14" /> : <Eye width="14" height="14" />}
+                                                    </button>
+                                                </div>
+
+                                                {/* 中文行 */}
+                                                <div className="flex justify-between items-start gap-2 border-t border-slate-100 pt-2 mt-1">
+                                                    <div className={`text-slate-500 text-sm md:text-base transition-all duration-300 ease-in-out flex-grow ${isCnVisible ? "opacity-100 blur-0" : "opacity-0 blur-md select-none"}`}>
+                                                        {item.cn}
+                                                    </div>
+                                                    <button 
+                                                        onClick={(e) => toggleSingleCn(e, index)}
+                                                        className={`shrink-0 p-1 rounded-full transition-colors ${isCnVisible ? "text-slate-300 hover:text-green-500 hover:bg-green-50" : "text-green-500 bg-green-50"}`}
+                                                    >
+                                                        {isCnVisible ? <EyeOff width="14" height="14" /> : <Eye width="14" height="14" />}
+                                                    </button>
                                                 </div>
                                             </div>
                                         </div>
@@ -434,28 +500,28 @@
                     {/* 底部固定操作栏 */}
                     <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 p-3 pb-safe z-50 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)]">
                         <div className="flex justify-between items-center max-w-4xl mx-auto gap-2">
-                            {/* 上一章按钮 - 缩小宽度以腾出空间 */}
+                            {/* 上一章按钮 */}
                             <button onClick={prevLesson} disabled={activeLessonId === 1} className="w-14 flex flex-col items-center justify-center p-2 rounded-lg active:bg-slate-100 disabled:opacity-30 transition-colors">
                                 <ChevronLeft className="text-slate-600" width="24" height="24" />
                                 <span className="text-[10px] text-slate-500 font-medium">上章</span>
                             </button>
                             
-                            {/* 中间控制区：包含两个切换按钮 */}
+                            {/* 中间控制区 */}
                             <div className="flex-1 flex gap-2">
-                                {/* 乌兹别克语切换按钮 */}
-                                <button onClick={() => setShowUzbek(!showUzbek)} className={`flex-1 flex items-center justify-center gap-1 h-12 rounded-xl font-bold text-xs sm:text-sm shadow-sm transition-all active:scale-95 ${showUzbek ? "bg-slate-100 text-slate-700 border border-slate-300" : "bg-blue-600 text-white"}`}>
+                                {/* 乌兹别克语全局切换 */}
+                                <button onClick={handleGlobalUzbekToggle} className={`flex-1 flex items-center justify-center gap-1 h-12 rounded-xl font-bold text-xs sm:text-sm shadow-sm transition-all active:scale-95 ${showUzbek ? "bg-slate-100 text-slate-700 border border-slate-300" : "bg-blue-600 text-white"}`}>
                                     {showUzbek ? <EyeOff width="16" height="16" /> : <Eye width="16" height="16" />}
-                                    {showUzbek ? "隐乌语" : "显乌语"}
+                                    {showUzbek ? "全隐乌语" : "全显乌语"}
                                 </button>
 
-                                {/* 中文切换按钮 */}
-                                <button onClick={() => setShowTranslation(!showTranslation)} className={`flex-1 flex items-center justify-center gap-1 h-12 rounded-xl font-bold text-xs sm:text-sm shadow-sm transition-all active:scale-95 ${showTranslation ? "bg-slate-100 text-slate-700 border border-slate-300" : "bg-green-600 text-white"}`}>
+                                {/* 中文全局切换 */}
+                                <button onClick={handleGlobalCnToggle} className={`flex-1 flex items-center justify-center gap-1 h-12 rounded-xl font-bold text-xs sm:text-sm shadow-sm transition-all active:scale-95 ${showTranslation ? "bg-slate-100 text-slate-700 border border-slate-300" : "bg-green-600 text-white"}`}>
                                     {showTranslation ? <EyeOff width="16" height="16" /> : <Eye width="16" height="16" />}
-                                    {showTranslation ? "隐中文" : "显中文"}
+                                    {showTranslation ? "全隐中文" : "全显中文"}
                                 </button>
                             </div>
 
-                            {/* 下一章按钮 - 缩小宽度以腾出空间 */}
+                            {/* 下一章按钮 */}
                             <button onClick={nextLesson} disabled={activeLessonId === LESSON_DATA.length} className="w-14 flex flex-col items-center justify-center p-2 rounded-lg active:bg-slate-100 disabled:opacity-30 transition-colors">
                                 <ChevronRight className="text-slate-600" width="24" height="24" />
                                 <span className="text-[10px] text-slate-500 font-medium">下章</span>
